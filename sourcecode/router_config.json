@@ -1,0 +1,6 @@
+{
+  "min_sim": 0.0,
+  "min_margin": 0.08,
+  "chosen_on": "DEV_50_margin_only",
+  "n_dev": 50
+}

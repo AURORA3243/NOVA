@@ -1,0 +1,3618 @@
+{
+  "train": [
+    {
+      "id": "prob_000",
+      "family": "2var_distractor",
+      "prompt": "In server rack 64, two positive storage pools X and Y hold 72 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 54,
+        "Y": 18
+      },
+      "required_bounds_nums": [
+        "72",
+        "3"
+      ],
+      "meta": {
+        "total": 72,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_001",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 151 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 11 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 70,
+        "B": 35,
+        "C": 46
+      },
+      "required_bounds_nums": [
+        "151",
+        "11",
+        "2"
+      ],
+      "meta": {
+        "total": 151,
+        "mult": 2,
+        "offset": 11
+      }
+    },
+    {
+      "id": "prob_002",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 4.",
+      "ground_truth": {
+        "N": 81
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 1,
+        "r7": 4
+      }
+    },
+    {
+      "id": "prob_003",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 115 cores in total. Node C has 12 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 51,
+        "B": 26,
+        "C": 25,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "115",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 115,
+        "off": 12
+      }
+    },
+    {
+      "id": "prob_004",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 37 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "37"
+      ],
+      "meta": {
+        "budget": 37
+      }
+    },
+    {
+      "id": "prob_005",
+      "family": "2var_distractor",
+      "prompt": "In server rack 71, two positive storage pools X and Y hold 185 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 148,
+        "Y": 37
+      },
+      "required_bounds_nums": [
+        "185",
+        "4"
+      ],
+      "meta": {
+        "total": 185,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_006",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 96 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 12 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 42,
+        "B": 21,
+        "C": 33
+      },
+      "required_bounds_nums": [
+        "96",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 96,
+        "mult": 2,
+        "offset": 12
+      }
+    },
+    {
+      "id": "prob_007",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 4, and when divided by 7 the remainder is 5.",
+      "ground_truth": {
+        "N": 19
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 4,
+        "r7": 5
+      }
+    },
+    {
+      "id": "prob_008",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 120 cores in total. Node C has 11 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 53,
+        "B": 28,
+        "C": 25,
+        "D": 14
+      },
+      "required_bounds_nums": [
+        "120",
+        "11",
+        "2"
+      ],
+      "meta": {
+        "total": 120,
+        "off": 11
+      }
+    },
+    {
+      "id": "prob_009",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 29 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ],
+      "meta": {
+        "budget": 29
+      }
+    },
+    {
+      "id": "prob_010",
+      "family": "2var_distractor",
+      "prompt": "In server rack 95, two positive storage pools X and Y hold 135 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 108,
+        "Y": 27
+      },
+      "required_bounds_nums": [
+        "135",
+        "4"
+      ],
+      "meta": {
+        "total": 135,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_011",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 110 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 5 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 63,
+        "B": 21,
+        "C": 26
+      },
+      "required_bounds_nums": [
+        "110",
+        "5",
+        "3"
+      ],
+      "meta": {
+        "total": 110,
+        "mult": 3,
+        "offset": 5
+      }
+    },
+    {
+      "id": "prob_012",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 3, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 58
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 3,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_013",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 162 cores in total. Node C has 11 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 71,
+        "B": 40,
+        "C": 31,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "162",
+        "11",
+        "2"
+      ],
+      "meta": {
+        "total": 162,
+        "off": 11
+      }
+    },
+    {
+      "id": "prob_014",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 45 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "45"
+      ],
+      "meta": {
+        "budget": 45
+      }
+    },
+    {
+      "id": "prob_015",
+      "family": "2var_distractor",
+      "prompt": "In server rack 23, two positive storage pools X and Y hold 124 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 93,
+        "Y": 31
+      },
+      "required_bounds_nums": [
+        "124",
+        "3"
+      ],
+      "meta": {
+        "total": 124,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_016",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 121 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 16 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 63,
+        "B": 21,
+        "C": 37
+      },
+      "required_bounds_nums": [
+        "121",
+        "16",
+        "3"
+      ],
+      "meta": {
+        "total": 121,
+        "mult": 3,
+        "offset": 16
+      }
+    },
+    {
+      "id": "prob_017",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 6.",
+      "ground_truth": {
+        "N": 76
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 1,
+        "r7": 6
+      }
+    },
+    {
+      "id": "prob_018",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 112 cores in total. Node C has 14 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 50,
+        "B": 24,
+        "C": 26,
+        "D": 12
+      },
+      "required_bounds_nums": [
+        "112",
+        "14",
+        "2"
+      ],
+      "meta": {
+        "total": 112,
+        "off": 14
+      }
+    },
+    {
+      "id": "prob_019",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 35 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ],
+      "meta": {
+        "budget": 35
+      }
+    },
+    {
+      "id": "prob_020",
+      "family": "2var_distractor",
+      "prompt": "In server rack 24, two positive storage pools X and Y hold 52 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 39,
+        "Y": 13
+      },
+      "required_bounds_nums": [
+        "52",
+        "3"
+      ],
+      "meta": {
+        "total": 52,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_021",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 116 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 12 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 52,
+        "B": 26,
+        "C": 38
+      },
+      "required_bounds_nums": [
+        "116",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 116,
+        "mult": 2,
+        "offset": 12
+      }
+    },
+    {
+      "id": "prob_022",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 3.",
+      "ground_truth": {
+        "N": 31
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 1,
+        "r7": 3
+      }
+    },
+    {
+      "id": "prob_023",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 121 cores in total. Node C has 15 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 54,
+        "B": 26,
+        "C": 28,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "121",
+        "15",
+        "2"
+      ],
+      "meta": {
+        "total": 121,
+        "off": 15
+      }
+    },
+    {
+      "id": "prob_024",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 38 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "38"
+      ],
+      "meta": {
+        "budget": 38
+      }
+    },
+    {
+      "id": "prob_025",
+      "family": "2var_distractor",
+      "prompt": "In server rack 36, two positive storage pools X and Y hold 45 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 30,
+        "Y": 15
+      },
+      "required_bounds_nums": [
+        "45",
+        "2"
+      ],
+      "meta": {
+        "total": 45,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_026",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 63 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 13 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 30,
+        "B": 10,
+        "C": 23
+      },
+      "required_bounds_nums": [
+        "63",
+        "13",
+        "3"
+      ],
+      "meta": {
+        "total": 63,
+        "mult": 3,
+        "offset": 13
+      }
+    },
+    {
+      "id": "prob_027",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 2, and when divided by 7 the remainder is 3.",
+      "ground_truth": {
+        "N": 17
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 2,
+        "r7": 3
+      }
+    },
+    {
+      "id": "prob_028",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 117 cores in total. Node C has 13 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 52,
+        "B": 26,
+        "C": 26,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "117",
+        "13",
+        "2"
+      ],
+      "meta": {
+        "total": 117,
+        "off": 13
+      }
+    },
+    {
+      "id": "prob_029",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 51 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ],
+      "meta": {
+        "budget": 51
+      }
+    },
+    {
+      "id": "prob_030",
+      "family": "2var_distractor",
+      "prompt": "In server rack 17, two positive storage pools X and Y hold 195 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 156,
+        "Y": 39
+      },
+      "required_bounds_nums": [
+        "195",
+        "4"
+      ],
+      "meta": {
+        "total": 195,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_031",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 134 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 6 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 64,
+        "B": 32,
+        "C": 38
+      },
+      "required_bounds_nums": [
+        "134",
+        "6",
+        "2"
+      ],
+      "meta": {
+        "total": 134,
+        "mult": 2,
+        "offset": 6
+      }
+    },
+    {
+      "id": "prob_032",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 4, and when divided by 7 the remainder is 1.",
+      "ground_truth": {
+        "N": 64
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 4,
+        "r7": 1
+      }
+    },
+    {
+      "id": "prob_033",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 126 cores in total. Node C has 7 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 55,
+        "B": 32,
+        "C": 23,
+        "D": 16
+      },
+      "required_bounds_nums": [
+        "126",
+        "7",
+        "2"
+      ],
+      "meta": {
+        "total": 126,
+        "off": 7
+      }
+    },
+    {
+      "id": "prob_034",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 29 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ],
+      "meta": {
+        "budget": 29
+      }
+    },
+    {
+      "id": "prob_035",
+      "family": "2var_distractor",
+      "prompt": "In server rack 93, two positive storage pools X and Y hold 120 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 80,
+        "Y": 40
+      },
+      "required_bounds_nums": [
+        "120",
+        "2"
+      ],
+      "meta": {
+        "total": 120,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_036",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 99 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 7 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 46,
+        "B": 23,
+        "C": 30
+      },
+      "required_bounds_nums": [
+        "99",
+        "7",
+        "2"
+      ],
+      "meta": {
+        "total": 99,
+        "mult": 2,
+        "offset": 7
+      }
+    },
+    {
+      "id": "prob_037",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 4.",
+      "ground_truth": {
+        "N": 25
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 0,
+        "r7": 4
+      }
+    },
+    {
+      "id": "prob_038",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 59 cores in total. Node C has 5 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 26,
+        "B": 14,
+        "C": 12,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "59",
+        "5",
+        "2"
+      ],
+      "meta": {
+        "total": 59,
+        "off": 5
+      }
+    },
+    {
+      "id": "prob_039",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 48 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "48"
+      ],
+      "meta": {
+        "budget": 48
+      }
+    },
+    {
+      "id": "prob_040",
+      "family": "2var_distractor",
+      "prompt": "In server rack 49, two positive storage pools X and Y hold 115 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 92,
+        "Y": 23
+      },
+      "required_bounds_nums": [
+        "115",
+        "4"
+      ],
+      "meta": {
+        "total": 115,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_041",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 115 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 19 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 48,
+        "B": 24,
+        "C": 43
+      },
+      "required_bounds_nums": [
+        "115",
+        "19",
+        "2"
+      ],
+      "meta": {
+        "total": 115,
+        "mult": 2,
+        "offset": 19
+      }
+    },
+    {
+      "id": "prob_042",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 4.",
+      "ground_truth": {
+        "N": 46
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 1,
+        "r7": 4
+      }
+    },
+    {
+      "id": "prob_043",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 123 cores in total. Node C has 9 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 54,
+        "B": 30,
+        "C": 24,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "123",
+        "9",
+        "2"
+      ],
+      "meta": {
+        "total": 123,
+        "off": 9
+      }
+    },
+    {
+      "id": "prob_044",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 35 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ],
+      "meta": {
+        "budget": 35
+      }
+    },
+    {
+      "id": "prob_045",
+      "family": "2var_distractor",
+      "prompt": "In server rack 96, two positive storage pools X and Y hold 70 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 56,
+        "Y": 14
+      },
+      "required_bounds_nums": [
+        "70",
+        "4"
+      ],
+      "meta": {
+        "total": 70,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_046",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 127 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 7 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 72,
+        "B": 24,
+        "C": 31
+      },
+      "required_bounds_nums": [
+        "127",
+        "7",
+        "3"
+      ],
+      "meta": {
+        "total": 127,
+        "mult": 3,
+        "offset": 7
+      }
+    },
+    {
+      "id": "prob_047",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 4.",
+      "ground_truth": {
+        "N": 25
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 0,
+        "r7": 4
+      }
+    },
+    {
+      "id": "prob_048",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 86 cores in total. Node C has 8 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 38,
+        "B": 20,
+        "C": 18,
+        "D": 10
+      },
+      "required_bounds_nums": [
+        "86",
+        "8",
+        "2"
+      ],
+      "meta": {
+        "total": 86,
+        "off": 8
+      }
+    },
+    {
+      "id": "prob_049",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 57 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "57"
+      ],
+      "meta": {
+        "budget": 57
+      }
+    },
+    {
+      "id": "prob_050",
+      "family": "2var_distractor",
+      "prompt": "In server rack 51, two positive storage pools X and Y hold 152 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 114,
+        "Y": 38
+      },
+      "required_bounds_nums": [
+        "152",
+        "3"
+      ],
+      "meta": {
+        "total": 152,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_051",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 57 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 13 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 22,
+        "B": 11,
+        "C": 24
+      },
+      "required_bounds_nums": [
+        "57",
+        "13",
+        "2"
+      ],
+      "meta": {
+        "total": 57,
+        "mult": 2,
+        "offset": 13
+      }
+    },
+    {
+      "id": "prob_052",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 4, and when divided by 7 the remainder is 6.",
+      "ground_truth": {
+        "N": 34
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 4,
+        "r7": 6
+      }
+    },
+    {
+      "id": "prob_053",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 144 cores in total. Node C has 9 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 63,
+        "B": 36,
+        "C": 27,
+        "D": 18
+      },
+      "required_bounds_nums": [
+        "144",
+        "9",
+        "2"
+      ],
+      "meta": {
+        "total": 144,
+        "off": 9
+      }
+    },
+    {
+      "id": "prob_054",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 41 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "41"
+      ],
+      "meta": {
+        "budget": 41
+      }
+    },
+    {
+      "id": "prob_055",
+      "family": "2var_distractor",
+      "prompt": "In server rack 21, two positive storage pools X and Y hold 72 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 54,
+        "Y": 18
+      },
+      "required_bounds_nums": [
+        "72",
+        "3"
+      ],
+      "meta": {
+        "total": 72,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_056",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 68 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 16 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 26,
+        "B": 13,
+        "C": 29
+      },
+      "required_bounds_nums": [
+        "68",
+        "16",
+        "2"
+      ],
+      "meta": {
+        "total": 68,
+        "mult": 2,
+        "offset": 16
+      }
+    },
+    {
+      "id": "prob_057",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 86
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 1,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_058",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 96 cores in total. Node C has 13 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 43,
+        "B": 20,
+        "C": 23,
+        "D": 10
+      },
+      "required_bounds_nums": [
+        "96",
+        "13",
+        "2"
+      ],
+      "meta": {
+        "total": 96,
+        "off": 13
+      }
+    },
+    {
+      "id": "prob_059",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 29 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ],
+      "meta": {
+        "budget": 29
+      }
+    }
+  ],
+  "dev": [
+    {
+      "id": "prob_000",
+      "family": "2var_distractor",
+      "prompt": "In server rack 39, two positive storage pools X and Y hold 140 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 105,
+        "Y": 35
+      },
+      "required_bounds_nums": [
+        "140",
+        "3"
+      ],
+      "meta": {
+        "total": 140,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_001",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 158 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 18 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 84,
+        "B": 28,
+        "C": 46
+      },
+      "required_bounds_nums": [
+        "158",
+        "18",
+        "3"
+      ],
+      "meta": {
+        "total": 158,
+        "mult": 3,
+        "offset": 18
+      }
+    },
+    {
+      "id": "prob_002",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 2, and when divided by 7 the remainder is 5.",
+      "ground_truth": {
+        "N": 47
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 2,
+        "r7": 5
+      }
+    },
+    {
+      "id": "prob_003",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 86 cores in total. Node C has 15 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 39,
+        "B": 16,
+        "C": 23,
+        "D": 8
+      },
+      "required_bounds_nums": [
+        "86",
+        "15",
+        "2"
+      ],
+      "meta": {
+        "total": 86,
+        "off": 15
+      }
+    },
+    {
+      "id": "prob_004",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 43 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ],
+      "meta": {
+        "budget": 43
+      }
+    },
+    {
+      "id": "prob_005",
+      "family": "2var_distractor",
+      "prompt": "In server rack 37, two positive storage pools X and Y hold 72 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 48,
+        "Y": 24
+      },
+      "required_bounds_nums": [
+        "72",
+        "2"
+      ],
+      "meta": {
+        "total": 72,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_006",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 67 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 7 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 30,
+        "B": 15,
+        "C": 22
+      },
+      "required_bounds_nums": [
+        "67",
+        "7",
+        "2"
+      ],
+      "meta": {
+        "total": 67,
+        "mult": 2,
+        "offset": 7
+      }
+    },
+    {
+      "id": "prob_007",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 3.",
+      "ground_truth": {
+        "N": 31
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 1,
+        "r7": 3
+      }
+    },
+    {
+      "id": "prob_008",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 68 cores in total. Node C has 13 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 12,
+        "C": 19,
+        "D": 6
+      },
+      "required_bounds_nums": [
+        "68",
+        "13",
+        "2"
+      ],
+      "meta": {
+        "total": 68,
+        "off": 13
+      }
+    },
+    {
+      "id": "prob_009",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 51 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ],
+      "meta": {
+        "budget": 51
+      }
+    },
+    {
+      "id": "prob_010",
+      "family": "2var_distractor",
+      "prompt": "In server rack 49, two positive storage pools X and Y hold 48 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 36,
+        "Y": 12
+      },
+      "required_bounds_nums": [
+        "48",
+        "3"
+      ],
+      "meta": {
+        "total": 48,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_011",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 134 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 10 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 62,
+        "B": 31,
+        "C": 41
+      },
+      "required_bounds_nums": [
+        "134",
+        "10",
+        "2"
+      ],
+      "meta": {
+        "total": 134,
+        "mult": 2,
+        "offset": 10
+      }
+    },
+    {
+      "id": "prob_012",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 3, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 23
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 3,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_013",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 94 cores in total. Node C has 12 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 42,
+        "B": 20,
+        "C": 22,
+        "D": 10
+      },
+      "required_bounds_nums": [
+        "94",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 94,
+        "off": 12
+      }
+    },
+    {
+      "id": "prob_014",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 32 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "32"
+      ],
+      "meta": {
+        "budget": 32
+      }
+    },
+    {
+      "id": "prob_015",
+      "family": "2var_distractor",
+      "prompt": "In server rack 57, two positive storage pools X and Y hold 126 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 84,
+        "Y": 42
+      },
+      "required_bounds_nums": [
+        "126",
+        "2"
+      ],
+      "meta": {
+        "total": 126,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_016",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 125 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 13 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 56,
+        "B": 28,
+        "C": 41
+      },
+      "required_bounds_nums": [
+        "125",
+        "13",
+        "2"
+      ],
+      "meta": {
+        "total": 125,
+        "mult": 2,
+        "offset": 13
+      }
+    },
+    {
+      "id": "prob_017",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 0.",
+      "ground_truth": {
+        "N": 91
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 1,
+        "r7": 0
+      }
+    },
+    {
+      "id": "prob_018",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 79 cores in total. Node C has 15 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 36,
+        "B": 14,
+        "C": 22,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "79",
+        "15",
+        "2"
+      ],
+      "meta": {
+        "total": 79,
+        "off": 15
+      }
+    },
+    {
+      "id": "prob_019",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 41 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "41"
+      ],
+      "meta": {
+        "budget": 41
+      }
+    },
+    {
+      "id": "prob_020",
+      "family": "2var_distractor",
+      "prompt": "In server rack 67, two positive storage pools X and Y hold 225 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 180,
+        "Y": 45
+      },
+      "required_bounds_nums": [
+        "225",
+        "4"
+      ],
+      "meta": {
+        "total": 225,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_021",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 145 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 5 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 84,
+        "B": 28,
+        "C": 33
+      },
+      "required_bounds_nums": [
+        "145",
+        "5",
+        "3"
+      ],
+      "meta": {
+        "total": 145,
+        "mult": 3,
+        "offset": 5
+      }
+    },
+    {
+      "id": "prob_022",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 86
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 1,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_023",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 141 cores in total. Node C has 11 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 62,
+        "B": 34,
+        "C": 28,
+        "D": 17
+      },
+      "required_bounds_nums": [
+        "141",
+        "11",
+        "2"
+      ],
+      "meta": {
+        "total": 141,
+        "off": 11
+      }
+    },
+    {
+      "id": "prob_024",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 46 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "46"
+      ],
+      "meta": {
+        "budget": 46
+      }
+    },
+    {
+      "id": "prob_025",
+      "family": "2var_distractor",
+      "prompt": "In server rack 55, two positive storage pools X and Y hold 68 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 51,
+        "Y": 17
+      },
+      "required_bounds_nums": [
+        "68",
+        "3"
+      ],
+      "meta": {
+        "total": 68,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_026",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 147 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 15 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 66,
+        "B": 33,
+        "C": 48
+      },
+      "required_bounds_nums": [
+        "147",
+        "15",
+        "2"
+      ],
+      "meta": {
+        "total": 147,
+        "mult": 2,
+        "offset": 15
+      }
+    },
+    {
+      "id": "prob_027",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 2, and when divided by 7 the remainder is 4.",
+      "ground_truth": {
+        "N": 32
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 2,
+        "r7": 4
+      }
+    },
+    {
+      "id": "prob_028",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 150 cores in total. Node C has 5 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 65,
+        "B": 40,
+        "C": 25,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "150",
+        "5",
+        "2"
+      ],
+      "meta": {
+        "total": 150,
+        "off": 5
+      }
+    },
+    {
+      "id": "prob_029",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 38 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "38"
+      ],
+      "meta": {
+        "budget": 38
+      }
+    }
+  ],
+  "frozen_test": [
+    {
+      "id": "prob_000",
+      "family": "2var_distractor",
+      "prompt": "In server rack 78, two positive storage pools X and Y hold 120 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 80,
+        "Y": 40
+      },
+      "required_bounds_nums": [
+        "120",
+        "2"
+      ],
+      "meta": {
+        "total": 120,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_001",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 123 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 15 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 54,
+        "B": 27,
+        "C": 42
+      },
+      "required_bounds_nums": [
+        "123",
+        "15",
+        "2"
+      ],
+      "meta": {
+        "total": 123,
+        "mult": 2,
+        "offset": 15
+      }
+    },
+    {
+      "id": "prob_002",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 4, and when divided by 7 the remainder is 5.",
+      "ground_truth": {
+        "N": 54
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 4,
+        "r7": 5
+      }
+    },
+    {
+      "id": "prob_003",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 126 cores in total. Node C has 7 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 55,
+        "B": 32,
+        "C": 23,
+        "D": 16
+      },
+      "required_bounds_nums": [
+        "126",
+        "7",
+        "2"
+      ],
+      "meta": {
+        "total": 126,
+        "off": 7
+      }
+    },
+    {
+      "id": "prob_004",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 57 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "57"
+      ],
+      "meta": {
+        "budget": 57
+      }
+    },
+    {
+      "id": "prob_005",
+      "family": "2var_distractor",
+      "prompt": "In server rack 21, two positive storage pools X and Y hold 150 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 120,
+        "Y": 30
+      },
+      "required_bounds_nums": [
+        "150",
+        "4"
+      ],
+      "meta": {
+        "total": 150,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_006",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 89 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 5 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 42,
+        "B": 21,
+        "C": 26
+      },
+      "required_bounds_nums": [
+        "89",
+        "5",
+        "2"
+      ],
+      "meta": {
+        "total": 89,
+        "mult": 2,
+        "offset": 5
+      }
+    },
+    {
+      "id": "prob_007",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 1.",
+      "ground_truth": {
+        "N": 36
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 1,
+        "r7": 1
+      }
+    },
+    {
+      "id": "prob_008",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 101 cores in total. Node C has 5 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 44,
+        "B": 26,
+        "C": 18,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "101",
+        "5",
+        "2"
+      ],
+      "meta": {
+        "total": 101,
+        "off": 5
+      }
+    },
+    {
+      "id": "prob_009",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 40 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "40"
+      ],
+      "meta": {
+        "budget": 40
+      }
+    },
+    {
+      "id": "prob_010",
+      "family": "2var_distractor",
+      "prompt": "In server rack 86, two positive storage pools X and Y hold 88 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 66,
+        "Y": 22
+      },
+      "required_bounds_nums": [
+        "88",
+        "3"
+      ],
+      "meta": {
+        "total": 88,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_011",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 136 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 20 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 58,
+        "B": 29,
+        "C": 49
+      },
+      "required_bounds_nums": [
+        "136",
+        "20",
+        "2"
+      ],
+      "meta": {
+        "total": 136,
+        "mult": 2,
+        "offset": 20
+      }
+    },
+    {
+      "id": "prob_012",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 4, and when divided by 7 the remainder is 5.",
+      "ground_truth": {
+        "N": 89
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 4,
+        "r7": 5
+      }
+    },
+    {
+      "id": "prob_013",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 133 cores in total. Node C has 14 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 59,
+        "B": 30,
+        "C": 29,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "133",
+        "14",
+        "2"
+      ],
+      "meta": {
+        "total": 133,
+        "off": 14
+      }
+    },
+    {
+      "id": "prob_014",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 51 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ],
+      "meta": {
+        "budget": 51
+      }
+    },
+    {
+      "id": "prob_015",
+      "family": "2var_distractor",
+      "prompt": "In server rack 92, two positive storage pools X and Y hold 60 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 40,
+        "Y": 20
+      },
+      "required_bounds_nums": [
+        "60",
+        "2"
+      ],
+      "meta": {
+        "total": 60,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_016",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 177 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 12 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 99,
+        "B": 33,
+        "C": 45
+      },
+      "required_bounds_nums": [
+        "177",
+        "12",
+        "3"
+      ],
+      "meta": {
+        "total": 177,
+        "mult": 3,
+        "offset": 12
+      }
+    },
+    {
+      "id": "prob_017",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 30
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 0,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_018",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 131 cores in total. Node C has 6 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 57,
+        "B": 34,
+        "C": 23,
+        "D": 17
+      },
+      "required_bounds_nums": [
+        "131",
+        "6",
+        "2"
+      ],
+      "meta": {
+        "total": 131,
+        "off": 6
+      }
+    },
+    {
+      "id": "prob_019",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 38 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "38"
+      ],
+      "meta": {
+        "budget": 38
+      }
+    },
+    {
+      "id": "prob_020",
+      "family": "2var_distractor",
+      "prompt": "In server rack 29, two positive storage pools X and Y hold 152 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 114,
+        "Y": 38
+      },
+      "required_bounds_nums": [
+        "152",
+        "3"
+      ],
+      "meta": {
+        "total": 152,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_021",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 60 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 12 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 24,
+        "B": 12,
+        "C": 24
+      },
+      "required_bounds_nums": [
+        "60",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 60,
+        "mult": 2,
+        "offset": 12
+      }
+    },
+    {
+      "id": "prob_022",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 0.",
+      "ground_truth": {
+        "N": 56
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 1,
+        "r7": 0
+      }
+    },
+    {
+      "id": "prob_023",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 170 cores in total. Node C has 15 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 75,
+        "B": 40,
+        "C": 35,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "170",
+        "15",
+        "2"
+      ],
+      "meta": {
+        "total": 170,
+        "off": 15
+      }
+    },
+    {
+      "id": "prob_024",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 43 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ],
+      "meta": {
+        "budget": 43
+      }
+    },
+    {
+      "id": "prob_025",
+      "family": "2var_distractor",
+      "prompt": "In server rack 57, two positive storage pools X and Y hold 72 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 48,
+        "Y": 24
+      },
+      "required_bounds_nums": [
+        "72",
+        "2"
+      ],
+      "meta": {
+        "total": 72,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_026",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 148 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 18 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 78,
+        "B": 26,
+        "C": 44
+      },
+      "required_bounds_nums": [
+        "148",
+        "18",
+        "3"
+      ],
+      "meta": {
+        "total": 148,
+        "mult": 3,
+        "offset": 18
+      }
+    },
+    {
+      "id": "prob_027",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 3, and when divided by 7 the remainder is 6.",
+      "ground_truth": {
+        "N": 48
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 3,
+        "r7": 6
+      }
+    },
+    {
+      "id": "prob_028",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 142 cores in total. Node C has 8 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 62,
+        "B": 36,
+        "C": 26,
+        "D": 18
+      },
+      "required_bounds_nums": [
+        "142",
+        "8",
+        "2"
+      ],
+      "meta": {
+        "total": 142,
+        "off": 8
+      }
+    },
+    {
+      "id": "prob_029",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 35 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ],
+      "meta": {
+        "budget": 35
+      }
+    },
+    {
+      "id": "prob_030",
+      "family": "2var_distractor",
+      "prompt": "In server rack 57, two positive storage pools X and Y hold 84 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 63,
+        "Y": 21
+      },
+      "required_bounds_nums": [
+        "84",
+        "3"
+      ],
+      "meta": {
+        "total": 84,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_031",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 90 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 10 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 40,
+        "B": 20,
+        "C": 30
+      },
+      "required_bounds_nums": [
+        "90",
+        "10",
+        "2"
+      ],
+      "meta": {
+        "total": 90,
+        "mult": 2,
+        "offset": 10
+      }
+    },
+    {
+      "id": "prob_032",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 30
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 0,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_033",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 101 cores in total. Node C has 12 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 45,
+        "B": 22,
+        "C": 23,
+        "D": 11
+      },
+      "required_bounds_nums": [
+        "101",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 101,
+        "off": 12
+      }
+    },
+    {
+      "id": "prob_034",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 51 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ],
+      "meta": {
+        "budget": 51
+      }
+    },
+    {
+      "id": "prob_035",
+      "family": "2var_distractor",
+      "prompt": "In server rack 16, two positive storage pools X and Y hold 195 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 156,
+        "Y": 39
+      },
+      "required_bounds_nums": [
+        "195",
+        "4"
+      ],
+      "meta": {
+        "total": 195,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_036",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 100 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 12 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 44,
+        "B": 22,
+        "C": 34
+      },
+      "required_bounds_nums": [
+        "100",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 100,
+        "mult": 2,
+        "offset": 12
+      }
+    },
+    {
+      "id": "prob_037",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 1.",
+      "ground_truth": {
+        "N": 36
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 1,
+        "r7": 1
+      }
+    },
+    {
+      "id": "prob_038",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 70 cores in total. Node C has 7 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 16,
+        "C": 15,
+        "D": 8
+      },
+      "required_bounds_nums": [
+        "70",
+        "7",
+        "2"
+      ],
+      "meta": {
+        "total": 70,
+        "off": 7
+      }
+    },
+    {
+      "id": "prob_039",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 43 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ],
+      "meta": {
+        "budget": 43
+      }
+    },
+    {
+      "id": "prob_040",
+      "family": "2var_distractor",
+      "prompt": "In server rack 14, two positive storage pools X and Y hold 64 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 48,
+        "Y": 16
+      },
+      "required_bounds_nums": [
+        "64",
+        "3"
+      ],
+      "meta": {
+        "total": 64,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_041",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 78 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 14 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 32,
+        "B": 16,
+        "C": 30
+      },
+      "required_bounds_nums": [
+        "78",
+        "14",
+        "2"
+      ],
+      "meta": {
+        "total": 78,
+        "mult": 2,
+        "offset": 14
+      }
+    },
+    {
+      "id": "prob_042",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 65
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 0,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_043",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 157 cores in total. Node C has 12 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 69,
+        "B": 38,
+        "C": 31,
+        "D": 19
+      },
+      "required_bounds_nums": [
+        "157",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 157,
+        "off": 12
+      }
+    },
+    {
+      "id": "prob_044",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 35 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ],
+      "meta": {
+        "budget": 35
+      }
+    },
+    {
+      "id": "prob_045",
+      "family": "2var_distractor",
+      "prompt": "In server rack 29, two positive storage pools X and Y hold 105 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 84,
+        "Y": 21
+      },
+      "required_bounds_nums": [
+        "105",
+        "4"
+      ],
+      "meta": {
+        "total": 105,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_046",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 85 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 5 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 48,
+        "B": 16,
+        "C": 21
+      },
+      "required_bounds_nums": [
+        "85",
+        "5",
+        "3"
+      ],
+      "meta": {
+        "total": 85,
+        "mult": 3,
+        "offset": 5
+      }
+    },
+    {
+      "id": "prob_047",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 3, and when divided by 7 the remainder is 2.",
+      "ground_truth": {
+        "N": 58
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 3,
+        "r7": 2
+      }
+    },
+    {
+      "id": "prob_048",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 69 cores in total. Node C has 10 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 14,
+        "C": 17,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "69",
+        "10",
+        "2"
+      ],
+      "meta": {
+        "total": 69,
+        "off": 10
+      }
+    },
+    {
+      "id": "prob_049",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 46 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "46"
+      ],
+      "meta": {
+        "budget": 46
+      }
+    },
+    {
+      "id": "prob_050",
+      "family": "2var_distractor",
+      "prompt": "In server rack 53, two positive storage pools X and Y hold 135 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 108,
+        "Y": 27
+      },
+      "required_bounds_nums": [
+        "135",
+        "4"
+      ],
+      "meta": {
+        "total": 135,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_051",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 115 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 7 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 54,
+        "B": 27,
+        "C": 34
+      },
+      "required_bounds_nums": [
+        "115",
+        "7",
+        "2"
+      ],
+      "meta": {
+        "total": 115,
+        "mult": 2,
+        "offset": 7
+      }
+    },
+    {
+      "id": "prob_052",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 6.",
+      "ground_truth": {
+        "N": 76
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 1,
+        "r7": 6
+      }
+    },
+    {
+      "id": "prob_053",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 69 cores in total. Node C has 10 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 14,
+        "C": 17,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "69",
+        "10",
+        "2"
+      ],
+      "meta": {
+        "total": 69,
+        "off": 10
+      }
+    },
+    {
+      "id": "prob_054",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 43 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ],
+      "meta": {
+        "budget": 43
+      }
+    },
+    {
+      "id": "prob_055",
+      "family": "2var_distractor",
+      "prompt": "In server rack 77, two positive storage pools X and Y hold 75 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 50,
+        "Y": 25
+      },
+      "required_bounds_nums": [
+        "75",
+        "2"
+      ],
+      "meta": {
+        "total": 75,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_056",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 136 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 12 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 62,
+        "B": 31,
+        "C": 43
+      },
+      "required_bounds_nums": [
+        "136",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 136,
+        "mult": 2,
+        "offset": 12
+      }
+    },
+    {
+      "id": "prob_057",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 6.",
+      "ground_truth": {
+        "N": 55
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 0,
+        "r7": 6
+      }
+    },
+    {
+      "id": "prob_058",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 137 cores in total. Node C has 9 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 60,
+        "B": 34,
+        "C": 26,
+        "D": 17
+      },
+      "required_bounds_nums": [
+        "137",
+        "9",
+        "2"
+      ],
+      "meta": {
+        "total": 137,
+        "off": 9
+      }
+    },
+    {
+      "id": "prob_059",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 48 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "48"
+      ],
+      "meta": {
+        "budget": 48
+      }
+    },
+    {
+      "id": "prob_060",
+      "family": "2var_distractor",
+      "prompt": "In server rack 23, two positive storage pools X and Y hold 48 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 36,
+        "Y": 12
+      },
+      "required_bounds_nums": [
+        "48",
+        "3"
+      ],
+      "meta": {
+        "total": 48,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_061",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 104 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 20 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 42,
+        "B": 21,
+        "C": 41
+      },
+      "required_bounds_nums": [
+        "104",
+        "20",
+        "2"
+      ],
+      "meta": {
+        "total": 104,
+        "mult": 2,
+        "offset": 20
+      }
+    },
+    {
+      "id": "prob_062",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 6.",
+      "ground_truth": {
+        "N": 55
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 0,
+        "r7": 6
+      }
+    },
+    {
+      "id": "prob_063",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 77 cores in total. Node C has 14 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 35,
+        "B": 14,
+        "C": 21,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "77",
+        "14",
+        "2"
+      ],
+      "meta": {
+        "total": 77,
+        "off": 14
+      }
+    },
+    {
+      "id": "prob_064",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 54 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "54"
+      ],
+      "meta": {
+        "budget": 54
+      }
+    },
+    {
+      "id": "prob_065",
+      "family": "2var_distractor",
+      "prompt": "In server rack 76, two positive storage pools X and Y hold 56 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 42,
+        "Y": 14
+      },
+      "required_bounds_nums": [
+        "56",
+        "3"
+      ],
+      "meta": {
+        "total": 56,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_066",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 91 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 11 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 40,
+        "B": 20,
+        "C": 31
+      },
+      "required_bounds_nums": [
+        "91",
+        "11",
+        "2"
+      ],
+      "meta": {
+        "total": 91,
+        "mult": 2,
+        "offset": 11
+      }
+    },
+    {
+      "id": "prob_067",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 3, and when divided by 7 the remainder is 3.",
+      "ground_truth": {
+        "N": 38
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 3,
+        "r7": 3
+      }
+    },
+    {
+      "id": "prob_068",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 164 cores in total. Node C has 12 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 72,
+        "B": 40,
+        "C": 32,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "164",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 164,
+        "off": 12
+      }
+    },
+    {
+      "id": "prob_069",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 37 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "37"
+      ],
+      "meta": {
+        "budget": 37
+      }
+    },
+    {
+      "id": "prob_070",
+      "family": "2var_distractor",
+      "prompt": "In server rack 89, two positive storage pools X and Y hold 110 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 88,
+        "Y": 22
+      },
+      "required_bounds_nums": [
+        "110",
+        "4"
+      ],
+      "meta": {
+        "total": 110,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_071",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 93 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 13 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 40,
+        "B": 20,
+        "C": 33
+      },
+      "required_bounds_nums": [
+        "93",
+        "13",
+        "2"
+      ],
+      "meta": {
+        "total": 93,
+        "mult": 2,
+        "offset": 13
+      }
+    },
+    {
+      "id": "prob_072",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 5.",
+      "ground_truth": {
+        "N": 26
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 1,
+        "r7": 5
+      }
+    },
+    {
+      "id": "prob_073",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 115 cores in total. Node C has 5 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 50,
+        "B": 30,
+        "C": 20,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "115",
+        "5",
+        "2"
+      ],
+      "meta": {
+        "total": 115,
+        "off": 5
+      }
+    },
+    {
+      "id": "prob_074",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 32 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "32"
+      ],
+      "meta": {
+        "budget": 32
+      }
+    },
+    {
+      "id": "prob_075",
+      "family": "2var_distractor",
+      "prompt": "In server rack 90, two positive storage pools X and Y hold 100 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 75,
+        "Y": 25
+      },
+      "required_bounds_nums": [
+        "100",
+        "3"
+      ],
+      "meta": {
+        "total": 100,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_076",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 64 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 8 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 28,
+        "B": 14,
+        "C": 22
+      },
+      "required_bounds_nums": [
+        "64",
+        "8",
+        "2"
+      ],
+      "meta": {
+        "total": 64,
+        "mult": 2,
+        "offset": 8
+      }
+    },
+    {
+      "id": "prob_077",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 0.",
+      "ground_truth": {
+        "N": 21
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 1,
+        "r7": 0
+      }
+    },
+    {
+      "id": "prob_078",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 133 cores in total. Node C has 14 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 59,
+        "B": 30,
+        "C": 29,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "133",
+        "14",
+        "2"
+      ],
+      "meta": {
+        "total": 133,
+        "off": 14
+      }
+    },
+    {
+      "id": "prob_079",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 46 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "46"
+      ],
+      "meta": {
+        "budget": 46
+      }
+    },
+    {
+      "id": "prob_080",
+      "family": "2var_distractor",
+      "prompt": "In server rack 33, two positive storage pools X and Y hold 60 GB combined. Pool X holds three times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 45,
+        "Y": 15
+      },
+      "required_bounds_nums": [
+        "60",
+        "3"
+      ],
+      "meta": {
+        "total": 60,
+        "mult": 3
+      }
+    },
+    {
+      "id": "prob_081",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 96 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 20 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 38,
+        "B": 19,
+        "C": 39
+      },
+      "required_bounds_nums": [
+        "96",
+        "20",
+        "2"
+      ],
+      "meta": {
+        "total": 96,
+        "mult": 2,
+        "offset": 20
+      }
+    },
+    {
+      "id": "prob_082",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 1.",
+      "ground_truth": {
+        "N": 71
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 1,
+        "r7": 1
+      }
+    },
+    {
+      "id": "prob_083",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 87 cores in total. Node C has 12 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 39,
+        "B": 18,
+        "C": 21,
+        "D": 9
+      },
+      "required_bounds_nums": [
+        "87",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 87,
+        "off": 12
+      }
+    },
+    {
+      "id": "prob_084",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 29 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ],
+      "meta": {
+        "budget": 29
+      }
+    },
+    {
+      "id": "prob_085",
+      "family": "2var_distractor",
+      "prompt": "In server rack 18, two positive storage pools X and Y hold 135 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 108,
+        "Y": 27
+      },
+      "required_bounds_nums": [
+        "135",
+        "4"
+      ],
+      "meta": {
+        "total": 135,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_086",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 96 jobs in total. Queue B processes half as many jobs as Queue A, and Queue C processes 20 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 38,
+        "B": 19,
+        "C": 39
+      },
+      "required_bounds_nums": [
+        "96",
+        "20",
+        "2"
+      ],
+      "meta": {
+        "total": 96,
+        "mult": 2,
+        "offset": 20
+      }
+    },
+    {
+      "id": "prob_087",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 2, when divided by 5 the remainder is 1, and when divided by 7 the remainder is 6.",
+      "ground_truth": {
+        "N": 41
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 2,
+        "r5": 1,
+        "r7": 6
+      }
+    },
+    {
+      "id": "prob_088",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 145 cores in total. Node C has 6 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 63,
+        "B": 38,
+        "C": 25,
+        "D": 19
+      },
+      "required_bounds_nums": [
+        "145",
+        "6",
+        "2"
+      ],
+      "meta": {
+        "total": 145,
+        "off": 6
+      }
+    },
+    {
+      "id": "prob_089",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 48 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "48"
+      ],
+      "meta": {
+        "budget": 48
+      }
+    },
+    {
+      "id": "prob_090",
+      "family": "2var_distractor",
+      "prompt": "In server rack 71, two positive storage pools X and Y hold 225 GB combined. Pool X holds four times as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 180,
+        "Y": 45
+      },
+      "required_bounds_nums": [
+        "225",
+        "4"
+      ],
+      "meta": {
+        "total": 225,
+        "mult": 4
+      }
+    },
+    {
+      "id": "prob_091",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 134 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 14 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 72,
+        "B": 24,
+        "C": 38
+      },
+      "required_bounds_nums": [
+        "134",
+        "14",
+        "3"
+      ],
+      "meta": {
+        "total": 134,
+        "mult": 3,
+        "offset": 14
+      }
+    },
+    {
+      "id": "prob_092",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 1, when divided by 5 the remainder is 2, and when divided by 7 the remainder is 5.",
+      "ground_truth": {
+        "N": 82
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 1,
+        "r5": 2,
+        "r7": 5
+      }
+    },
+    {
+      "id": "prob_093",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 129 cores in total. Node C has 12 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 57,
+        "B": 30,
+        "C": 27,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "129",
+        "12",
+        "2"
+      ],
+      "meta": {
+        "total": 129,
+        "off": 12
+      }
+    },
+    {
+      "id": "prob_094",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 54 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "54"
+      ],
+      "meta": {
+        "budget": 54
+      }
+    },
+    {
+      "id": "prob_095",
+      "family": "2var_distractor",
+      "prompt": "In server rack 32, two positive storage pools X and Y hold 36 GB combined. Pool X holds twice as much storage as Pool Y. Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 24,
+        "Y": 12
+      },
+      "required_bounds_nums": [
+        "36",
+        "2"
+      ],
+      "meta": {
+        "total": 36,
+        "mult": 2
+      }
+    },
+    {
+      "id": "prob_096",
+      "family": "3var_inverted",
+      "prompt": "Three positive queues A, B, and C process 69 jobs in total. Queue B processes one-third as many jobs as Queue A, and Queue C processes 19 more jobs than Queue B. Find A, B, and C.",
+      "ground_truth": {
+        "A": 30,
+        "B": 10,
+        "C": 29
+      },
+      "required_bounds_nums": [
+        "69",
+        "19",
+        "3"
+      ],
+      "meta": {
+        "total": 69,
+        "mult": 3,
+        "offset": 19
+      }
+    },
+    {
+      "id": "prob_097",
+      "family": "modulo_bounds",
+      "prompt": "Find a positive integer N strictly less than 100 such that when N is divided by 3 the remainder is 0, when divided by 5 the remainder is 0, and when divided by 7 the remainder is 5.",
+      "ground_truth": {
+        "N": 75
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ],
+      "meta": {
+        "r3": 0,
+        "r5": 0,
+        "r7": 5
+      }
+    },
+    {
+      "id": "prob_098",
+      "family": "4var_hierarchy",
+      "prompt": "Four positive compute nodes A, B, C, and D have 68 cores in total. Node C has 13 more cores than Node D, Node B has twice as many cores as Node D, and Node A has as many cores as Node B and Node C combined. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 12,
+        "C": 19,
+        "D": 6
+      },
+      "required_bounds_nums": [
+        "68",
+        "13",
+        "2"
+      ],
+      "meta": {
+        "total": 68,
+        "off": 13
+      }
+    },
+    {
+      "id": "prob_099",
+      "family": "budget_inequality",
+      "prompt": "We purchase at least 1 GPU node G and at least 1 CPU node C. Each GPU node costs 8 thousand and each CPU node costs 3 thousand, for a total spend of 37 thousand. We must buy strictly more CPU nodes than GPU nodes. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "37"
+      ],
+      "meta": {
+        "budget": 37
+      }
+    }
+  ]
+}

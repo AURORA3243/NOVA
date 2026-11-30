@@ -1,0 +1,2782 @@
+{
+  "train": [
+    {
+      "id": "prob_000",
+      "family": "2var_distractor",
+      "prompt": "In rack 64, two pools X and Y hold 72 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 54,
+        "Y": 18
+      },
+      "required_bounds_nums": [
+        "72",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_001",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 151 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 11 more jobs than Queue B (C == B + 11). Find A, B, and C.",
+      "ground_truth": {
+        "A": 70,
+        "B": 35,
+        "C": 46
+      },
+      "required_bounds_nums": [
+        "151",
+        "11"
+      ]
+    },
+    {
+      "id": "prob_002",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 1, and N % 7 == 4.",
+      "ground_truth": {
+        "N": 81
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_003",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 115 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 12, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 51,
+        "B": 26,
+        "C": 25,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "115",
+        "12",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_004",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 37, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "37"
+      ]
+    },
+    {
+      "id": "prob_005",
+      "family": "2var_distractor",
+      "prompt": "In rack 71, two pools X and Y hold 185 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 148,
+        "Y": 37
+      },
+      "required_bounds_nums": [
+        "185",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_006",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 96 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 12 more jobs than Queue B (C == B + 12). Find A, B, and C.",
+      "ground_truth": {
+        "A": 42,
+        "B": 21,
+        "C": 33
+      },
+      "required_bounds_nums": [
+        "96",
+        "12"
+      ]
+    },
+    {
+      "id": "prob_007",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 4, and N % 7 == 5.",
+      "ground_truth": {
+        "N": 19
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_008",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 120 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 11, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 53,
+        "B": 28,
+        "C": 25,
+        "D": 14
+      },
+      "required_bounds_nums": [
+        "120",
+        "11",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_009",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 29, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ]
+    },
+    {
+      "id": "prob_010",
+      "family": "2var_distractor",
+      "prompt": "In rack 95, two pools X and Y hold 135 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 108,
+        "Y": 27
+      },
+      "required_bounds_nums": [
+        "135",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_011",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 110 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 5 more jobs than Queue B (C == B + 5). Find A, B, and C.",
+      "ground_truth": {
+        "A": 63,
+        "B": 21,
+        "C": 26
+      },
+      "required_bounds_nums": [
+        "110",
+        "5"
+      ]
+    },
+    {
+      "id": "prob_012",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 3, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 58
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_013",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 162 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 11, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 71,
+        "B": 40,
+        "C": 31,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "162",
+        "11",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_014",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 45, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "45"
+      ]
+    },
+    {
+      "id": "prob_015",
+      "family": "2var_distractor",
+      "prompt": "In rack 23, two pools X and Y hold 124 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 93,
+        "Y": 31
+      },
+      "required_bounds_nums": [
+        "124",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_016",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 121 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 16 more jobs than Queue B (C == B + 16). Find A, B, and C.",
+      "ground_truth": {
+        "A": 63,
+        "B": 21,
+        "C": 37
+      },
+      "required_bounds_nums": [
+        "121",
+        "16"
+      ]
+    },
+    {
+      "id": "prob_017",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 1, and N % 7 == 6.",
+      "ground_truth": {
+        "N": 76
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_018",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 112 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 14, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 50,
+        "B": 24,
+        "C": 26,
+        "D": 12
+      },
+      "required_bounds_nums": [
+        "112",
+        "14",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_019",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 35, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ]
+    },
+    {
+      "id": "prob_020",
+      "family": "2var_distractor",
+      "prompt": "In rack 24, two pools X and Y hold 52 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 39,
+        "Y": 13
+      },
+      "required_bounds_nums": [
+        "52",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_021",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 116 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 12 more jobs than Queue B (C == B + 12). Find A, B, and C.",
+      "ground_truth": {
+        "A": 52,
+        "B": 26,
+        "C": 38
+      },
+      "required_bounds_nums": [
+        "116",
+        "12"
+      ]
+    },
+    {
+      "id": "prob_022",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 1, and N % 7 == 3.",
+      "ground_truth": {
+        "N": 31
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_023",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 121 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 15, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 54,
+        "B": 26,
+        "C": 28,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "121",
+        "15",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_024",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 38, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "38"
+      ]
+    },
+    {
+      "id": "prob_025",
+      "family": "2var_distractor",
+      "prompt": "In rack 36, two pools X and Y hold 45 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 30,
+        "Y": 15
+      },
+      "required_bounds_nums": [
+        "45",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_026",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 63 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 13 more jobs than Queue B (C == B + 13). Find A, B, and C.",
+      "ground_truth": {
+        "A": 30,
+        "B": 10,
+        "C": 23
+      },
+      "required_bounds_nums": [
+        "63",
+        "13"
+      ]
+    },
+    {
+      "id": "prob_027",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 2, and N % 7 == 3.",
+      "ground_truth": {
+        "N": 17
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_028",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 117 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 13, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 52,
+        "B": 26,
+        "C": 26,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "117",
+        "13",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_029",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 51, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ]
+    },
+    {
+      "id": "prob_030",
+      "family": "2var_distractor",
+      "prompt": "In rack 17, two pools X and Y hold 195 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 156,
+        "Y": 39
+      },
+      "required_bounds_nums": [
+        "195",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_031",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 134 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 6 more jobs than Queue B (C == B + 6). Find A, B, and C.",
+      "ground_truth": {
+        "A": 64,
+        "B": 32,
+        "C": 38
+      },
+      "required_bounds_nums": [
+        "134",
+        "6"
+      ]
+    },
+    {
+      "id": "prob_032",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 4, and N % 7 == 1.",
+      "ground_truth": {
+        "N": 64
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_033",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 126 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 7, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 55,
+        "B": 32,
+        "C": 23,
+        "D": 16
+      },
+      "required_bounds_nums": [
+        "126",
+        "7",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_034",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 29, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ]
+    },
+    {
+      "id": "prob_035",
+      "family": "2var_distractor",
+      "prompt": "In rack 93, two pools X and Y hold 120 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 80,
+        "Y": 40
+      },
+      "required_bounds_nums": [
+        "120",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_036",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 99 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 7 more jobs than Queue B (C == B + 7). Find A, B, and C.",
+      "ground_truth": {
+        "A": 46,
+        "B": 23,
+        "C": 30
+      },
+      "required_bounds_nums": [
+        "99",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_037",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 0, and N % 7 == 4.",
+      "ground_truth": {
+        "N": 25
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_038",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 59 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 5, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 26,
+        "B": 14,
+        "C": 12,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "59",
+        "5",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_039",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 48, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "48"
+      ]
+    },
+    {
+      "id": "prob_040",
+      "family": "2var_distractor",
+      "prompt": "In rack 49, two pools X and Y hold 115 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 92,
+        "Y": 23
+      },
+      "required_bounds_nums": [
+        "115",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_041",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 115 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 19 more jobs than Queue B (C == B + 19). Find A, B, and C.",
+      "ground_truth": {
+        "A": 48,
+        "B": 24,
+        "C": 43
+      },
+      "required_bounds_nums": [
+        "115",
+        "19"
+      ]
+    },
+    {
+      "id": "prob_042",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 1, and N % 7 == 4.",
+      "ground_truth": {
+        "N": 46
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_043",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 123 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 9, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 54,
+        "B": 30,
+        "C": 24,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "123",
+        "9",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_044",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 35, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ]
+    },
+    {
+      "id": "prob_045",
+      "family": "2var_distractor",
+      "prompt": "In rack 96, two pools X and Y hold 70 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 56,
+        "Y": 14
+      },
+      "required_bounds_nums": [
+        "70",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_046",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 127 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 7 more jobs than Queue B (C == B + 7). Find A, B, and C.",
+      "ground_truth": {
+        "A": 72,
+        "B": 24,
+        "C": 31
+      },
+      "required_bounds_nums": [
+        "127",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_047",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 0, and N % 7 == 4.",
+      "ground_truth": {
+        "N": 25
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_048",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 86 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 8, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 38,
+        "B": 20,
+        "C": 18,
+        "D": 10
+      },
+      "required_bounds_nums": [
+        "86",
+        "8",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_049",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 57, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "57"
+      ]
+    },
+    {
+      "id": "prob_050",
+      "family": "2var_distractor",
+      "prompt": "In rack 51, two pools X and Y hold 152 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 114,
+        "Y": 38
+      },
+      "required_bounds_nums": [
+        "152",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_051",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 57 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 13 more jobs than Queue B (C == B + 13). Find A, B, and C.",
+      "ground_truth": {
+        "A": 22,
+        "B": 11,
+        "C": 24
+      },
+      "required_bounds_nums": [
+        "57",
+        "13"
+      ]
+    },
+    {
+      "id": "prob_052",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 4, and N % 7 == 6.",
+      "ground_truth": {
+        "N": 34
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_053",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 144 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 9, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 63,
+        "B": 36,
+        "C": 27,
+        "D": 18
+      },
+      "required_bounds_nums": [
+        "144",
+        "9",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_054",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 41, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "41"
+      ]
+    },
+    {
+      "id": "prob_055",
+      "family": "2var_distractor",
+      "prompt": "In rack 21, two pools X and Y hold 72 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 54,
+        "Y": 18
+      },
+      "required_bounds_nums": [
+        "72",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_056",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 68 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 16 more jobs than Queue B (C == B + 16). Find A, B, and C.",
+      "ground_truth": {
+        "A": 26,
+        "B": 13,
+        "C": 29
+      },
+      "required_bounds_nums": [
+        "68",
+        "16"
+      ]
+    },
+    {
+      "id": "prob_057",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 1, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 86
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_058",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 96 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 13, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 43,
+        "B": 20,
+        "C": 23,
+        "D": 10
+      },
+      "required_bounds_nums": [
+        "96",
+        "13",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_059",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 29, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ]
+    }
+  ],
+  "dev": [
+    {
+      "id": "prob_000",
+      "family": "2var_distractor",
+      "prompt": "In rack 39, two pools X and Y hold 140 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 105,
+        "Y": 35
+      },
+      "required_bounds_nums": [
+        "140",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_001",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 158 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 18 more jobs than Queue B (C == B + 18). Find A, B, and C.",
+      "ground_truth": {
+        "A": 84,
+        "B": 28,
+        "C": 46
+      },
+      "required_bounds_nums": [
+        "158",
+        "18"
+      ]
+    },
+    {
+      "id": "prob_002",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 2, and N % 7 == 5.",
+      "ground_truth": {
+        "N": 47
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_003",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 86 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 15, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 39,
+        "B": 16,
+        "C": 23,
+        "D": 8
+      },
+      "required_bounds_nums": [
+        "86",
+        "15",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_004",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 43, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ]
+    },
+    {
+      "id": "prob_005",
+      "family": "2var_distractor",
+      "prompt": "In rack 37, two pools X and Y hold 72 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 48,
+        "Y": 24
+      },
+      "required_bounds_nums": [
+        "72",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_006",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 67 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 7 more jobs than Queue B (C == B + 7). Find A, B, and C.",
+      "ground_truth": {
+        "A": 30,
+        "B": 15,
+        "C": 22
+      },
+      "required_bounds_nums": [
+        "67",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_007",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 1, and N % 7 == 3.",
+      "ground_truth": {
+        "N": 31
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_008",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 68 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 13, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 12,
+        "C": 19,
+        "D": 6
+      },
+      "required_bounds_nums": [
+        "68",
+        "13",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_009",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 51, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ]
+    },
+    {
+      "id": "prob_010",
+      "family": "2var_distractor",
+      "prompt": "In rack 49, two pools X and Y hold 48 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 36,
+        "Y": 12
+      },
+      "required_bounds_nums": [
+        "48",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_011",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 134 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 10 more jobs than Queue B (C == B + 10). Find A, B, and C.",
+      "ground_truth": {
+        "A": 62,
+        "B": 31,
+        "C": 41
+      },
+      "required_bounds_nums": [
+        "134",
+        "10"
+      ]
+    },
+    {
+      "id": "prob_012",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 3, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 23
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_013",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 94 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 12, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 42,
+        "B": 20,
+        "C": 22,
+        "D": 10
+      },
+      "required_bounds_nums": [
+        "94",
+        "12",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_014",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 32, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "32"
+      ]
+    },
+    {
+      "id": "prob_015",
+      "family": "2var_distractor",
+      "prompt": "In rack 57, two pools X and Y hold 126 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 84,
+        "Y": 42
+      },
+      "required_bounds_nums": [
+        "126",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_016",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 125 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 13 more jobs than Queue B (C == B + 13). Find A, B, and C.",
+      "ground_truth": {
+        "A": 56,
+        "B": 28,
+        "C": 41
+      },
+      "required_bounds_nums": [
+        "125",
+        "13"
+      ]
+    },
+    {
+      "id": "prob_017",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 1, and N % 7 == 0.",
+      "ground_truth": {
+        "N": 91
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_018",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 79 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 15, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 36,
+        "B": 14,
+        "C": 22,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "79",
+        "15",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_019",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 41, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "41"
+      ]
+    },
+    {
+      "id": "prob_020",
+      "family": "2var_distractor",
+      "prompt": "In rack 67, two pools X and Y hold 225 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 180,
+        "Y": 45
+      },
+      "required_bounds_nums": [
+        "225",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_021",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 145 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 5 more jobs than Queue B (C == B + 5). Find A, B, and C.",
+      "ground_truth": {
+        "A": 84,
+        "B": 28,
+        "C": 33
+      },
+      "required_bounds_nums": [
+        "145",
+        "5"
+      ]
+    },
+    {
+      "id": "prob_022",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 1, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 86
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_023",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 141 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 11, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 62,
+        "B": 34,
+        "C": 28,
+        "D": 17
+      },
+      "required_bounds_nums": [
+        "141",
+        "11",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_024",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 46, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "46"
+      ]
+    },
+    {
+      "id": "prob_025",
+      "family": "2var_distractor",
+      "prompt": "In rack 55, two pools X and Y hold 68 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 51,
+        "Y": 17
+      },
+      "required_bounds_nums": [
+        "68",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_026",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 147 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 15 more jobs than Queue B (C == B + 15). Find A, B, and C.",
+      "ground_truth": {
+        "A": 66,
+        "B": 33,
+        "C": 48
+      },
+      "required_bounds_nums": [
+        "147",
+        "15"
+      ]
+    },
+    {
+      "id": "prob_027",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 2, and N % 7 == 4.",
+      "ground_truth": {
+        "N": 32
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_028",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 150 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 5, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 65,
+        "B": 40,
+        "C": 25,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "150",
+        "5",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_029",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 38, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "38"
+      ]
+    }
+  ],
+  "frozen_test": [
+    {
+      "id": "prob_000",
+      "family": "2var_distractor",
+      "prompt": "In rack 78, two pools X and Y hold 120 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 80,
+        "Y": 40
+      },
+      "required_bounds_nums": [
+        "120",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_001",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 123 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 15 more jobs than Queue B (C == B + 15). Find A, B, and C.",
+      "ground_truth": {
+        "A": 54,
+        "B": 27,
+        "C": 42
+      },
+      "required_bounds_nums": [
+        "123",
+        "15"
+      ]
+    },
+    {
+      "id": "prob_002",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 4, and N % 7 == 5.",
+      "ground_truth": {
+        "N": 54
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_003",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 126 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 7, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 55,
+        "B": 32,
+        "C": 23,
+        "D": 16
+      },
+      "required_bounds_nums": [
+        "126",
+        "7",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_004",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 57, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 11
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "57"
+      ]
+    },
+    {
+      "id": "prob_005",
+      "family": "2var_distractor",
+      "prompt": "In rack 21, two pools X and Y hold 150 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 120,
+        "Y": 30
+      },
+      "required_bounds_nums": [
+        "150",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_006",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 89 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 5 more jobs than Queue B (C == B + 5). Find A, B, and C.",
+      "ground_truth": {
+        "A": 42,
+        "B": 21,
+        "C": 26
+      },
+      "required_bounds_nums": [
+        "89",
+        "5"
+      ]
+    },
+    {
+      "id": "prob_007",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 1, and N % 7 == 1.",
+      "ground_truth": {
+        "N": 36
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_008",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 101 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 5, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 44,
+        "B": 26,
+        "C": 18,
+        "D": 13
+      },
+      "required_bounds_nums": [
+        "101",
+        "5",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_009",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 40, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "40"
+      ]
+    },
+    {
+      "id": "prob_010",
+      "family": "2var_distractor",
+      "prompt": "In rack 86, two pools X and Y hold 88 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 66,
+        "Y": 22
+      },
+      "required_bounds_nums": [
+        "88",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_011",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 136 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 20 more jobs than Queue B (C == B + 20). Find A, B, and C.",
+      "ground_truth": {
+        "A": 58,
+        "B": 29,
+        "C": 49
+      },
+      "required_bounds_nums": [
+        "136",
+        "20"
+      ]
+    },
+    {
+      "id": "prob_012",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 4, and N % 7 == 5.",
+      "ground_truth": {
+        "N": 89
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_013",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 133 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 14, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 59,
+        "B": 30,
+        "C": 29,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "133",
+        "14",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_014",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 51, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ]
+    },
+    {
+      "id": "prob_015",
+      "family": "2var_distractor",
+      "prompt": "In rack 92, two pools X and Y hold 60 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 40,
+        "Y": 20
+      },
+      "required_bounds_nums": [
+        "60",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_016",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 177 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 12 more jobs than Queue B (C == B + 12). Find A, B, and C.",
+      "ground_truth": {
+        "A": 99,
+        "B": 33,
+        "C": 45
+      },
+      "required_bounds_nums": [
+        "177",
+        "12"
+      ]
+    },
+    {
+      "id": "prob_017",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 0, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 30
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_018",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 131 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 6, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 57,
+        "B": 34,
+        "C": 23,
+        "D": 17
+      },
+      "required_bounds_nums": [
+        "131",
+        "6",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_019",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 38, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "38"
+      ]
+    },
+    {
+      "id": "prob_020",
+      "family": "2var_distractor",
+      "prompt": "In rack 29, two pools X and Y hold 152 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 114,
+        "Y": 38
+      },
+      "required_bounds_nums": [
+        "152",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_021",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 60 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 12 more jobs than Queue B (C == B + 12). Find A, B, and C.",
+      "ground_truth": {
+        "A": 24,
+        "B": 12,
+        "C": 24
+      },
+      "required_bounds_nums": [
+        "60",
+        "12"
+      ]
+    },
+    {
+      "id": "prob_022",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 1, and N % 7 == 0.",
+      "ground_truth": {
+        "N": 56
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_023",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 170 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 15, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 75,
+        "B": 40,
+        "C": 35,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "170",
+        "15",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_024",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 43, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ]
+    },
+    {
+      "id": "prob_025",
+      "family": "2var_distractor",
+      "prompt": "In rack 57, two pools X and Y hold 72 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 48,
+        "Y": 24
+      },
+      "required_bounds_nums": [
+        "72",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_026",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 148 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 18 more jobs than Queue B (C == B + 18). Find A, B, and C.",
+      "ground_truth": {
+        "A": 78,
+        "B": 26,
+        "C": 44
+      },
+      "required_bounds_nums": [
+        "148",
+        "18"
+      ]
+    },
+    {
+      "id": "prob_027",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 3, and N % 7 == 6.",
+      "ground_truth": {
+        "N": 48
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_028",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 142 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 8, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 62,
+        "B": 36,
+        "C": 26,
+        "D": 18
+      },
+      "required_bounds_nums": [
+        "142",
+        "8",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_029",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 35, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ]
+    },
+    {
+      "id": "prob_030",
+      "family": "2var_distractor",
+      "prompt": "In rack 57, two pools X and Y hold 84 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 63,
+        "Y": 21
+      },
+      "required_bounds_nums": [
+        "84",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_031",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 90 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 10 more jobs than Queue B (C == B + 10). Find A, B, and C.",
+      "ground_truth": {
+        "A": 40,
+        "B": 20,
+        "C": 30
+      },
+      "required_bounds_nums": [
+        "90",
+        "10"
+      ]
+    },
+    {
+      "id": "prob_032",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 0, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 30
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_033",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 101 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 12, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 45,
+        "B": 22,
+        "C": 23,
+        "D": 11
+      },
+      "required_bounds_nums": [
+        "101",
+        "12",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_034",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 51, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "51"
+      ]
+    },
+    {
+      "id": "prob_035",
+      "family": "2var_distractor",
+      "prompt": "In rack 16, two pools X and Y hold 195 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 156,
+        "Y": 39
+      },
+      "required_bounds_nums": [
+        "195",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_036",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 100 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 12 more jobs than Queue B (C == B + 12). Find A, B, and C.",
+      "ground_truth": {
+        "A": 44,
+        "B": 22,
+        "C": 34
+      },
+      "required_bounds_nums": [
+        "100",
+        "12"
+      ]
+    },
+    {
+      "id": "prob_037",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 1, and N % 7 == 1.",
+      "ground_truth": {
+        "N": 36
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_038",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 70 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 7, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 16,
+        "C": 15,
+        "D": 8
+      },
+      "required_bounds_nums": [
+        "70",
+        "7",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_039",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 43, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ]
+    },
+    {
+      "id": "prob_040",
+      "family": "2var_distractor",
+      "prompt": "In rack 14, two pools X and Y hold 64 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 48,
+        "Y": 16
+      },
+      "required_bounds_nums": [
+        "64",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_041",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 78 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 14 more jobs than Queue B (C == B + 14). Find A, B, and C.",
+      "ground_truth": {
+        "A": 32,
+        "B": 16,
+        "C": 30
+      },
+      "required_bounds_nums": [
+        "78",
+        "14"
+      ]
+    },
+    {
+      "id": "prob_042",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 0, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 65
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_043",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 157 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 12, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 69,
+        "B": 38,
+        "C": 31,
+        "D": 19
+      },
+      "required_bounds_nums": [
+        "157",
+        "12",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_044",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 35, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "35"
+      ]
+    },
+    {
+      "id": "prob_045",
+      "family": "2var_distractor",
+      "prompt": "In rack 29, two pools X and Y hold 105 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 84,
+        "Y": 21
+      },
+      "required_bounds_nums": [
+        "105",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_046",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 85 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 5 more jobs than Queue B (C == B + 5). Find A, B, and C.",
+      "ground_truth": {
+        "A": 48,
+        "B": 16,
+        "C": 21
+      },
+      "required_bounds_nums": [
+        "85",
+        "5"
+      ]
+    },
+    {
+      "id": "prob_047",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 3, and N % 7 == 2.",
+      "ground_truth": {
+        "N": 58
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_048",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 69 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 10, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 14,
+        "C": 17,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "69",
+        "10",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_049",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 46, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "46"
+      ]
+    },
+    {
+      "id": "prob_050",
+      "family": "2var_distractor",
+      "prompt": "In rack 53, two pools X and Y hold 135 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 108,
+        "Y": 27
+      },
+      "required_bounds_nums": [
+        "135",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_051",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 115 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 7 more jobs than Queue B (C == B + 7). Find A, B, and C.",
+      "ground_truth": {
+        "A": 54,
+        "B": 27,
+        "C": 34
+      },
+      "required_bounds_nums": [
+        "115",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_052",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 1, and N % 7 == 6.",
+      "ground_truth": {
+        "N": 76
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_053",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 69 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 10, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 14,
+        "C": 17,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "69",
+        "10",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_054",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 43, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 9
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "43"
+      ]
+    },
+    {
+      "id": "prob_055",
+      "family": "2var_distractor",
+      "prompt": "In rack 77, two pools X and Y hold 75 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 50,
+        "Y": 25
+      },
+      "required_bounds_nums": [
+        "75",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_056",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 136 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 12 more jobs than Queue B (C == B + 12). Find A, B, and C.",
+      "ground_truth": {
+        "A": 62,
+        "B": 31,
+        "C": 43
+      },
+      "required_bounds_nums": [
+        "136",
+        "12"
+      ]
+    },
+    {
+      "id": "prob_057",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 0, and N % 7 == 6.",
+      "ground_truth": {
+        "N": 55
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_058",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 137 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 9, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 60,
+        "B": 34,
+        "C": 26,
+        "D": 17
+      },
+      "required_bounds_nums": [
+        "137",
+        "9",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_059",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 48, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "48"
+      ]
+    },
+    {
+      "id": "prob_060",
+      "family": "2var_distractor",
+      "prompt": "In rack 23, two pools X and Y hold 48 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 36,
+        "Y": 12
+      },
+      "required_bounds_nums": [
+        "48",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_061",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 104 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 20 more jobs than Queue B (C == B + 20). Find A, B, and C.",
+      "ground_truth": {
+        "A": 42,
+        "B": 21,
+        "C": 41
+      },
+      "required_bounds_nums": [
+        "104",
+        "20"
+      ]
+    },
+    {
+      "id": "prob_062",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 0, and N % 7 == 6.",
+      "ground_truth": {
+        "N": 55
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_063",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 77 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 14, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 35,
+        "B": 14,
+        "C": 21,
+        "D": 7
+      },
+      "required_bounds_nums": [
+        "77",
+        "14",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_064",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 54, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "54"
+      ]
+    },
+    {
+      "id": "prob_065",
+      "family": "2var_distractor",
+      "prompt": "In rack 76, two pools X and Y hold 56 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 42,
+        "Y": 14
+      },
+      "required_bounds_nums": [
+        "56",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_066",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 91 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 11 more jobs than Queue B (C == B + 11). Find A, B, and C.",
+      "ground_truth": {
+        "A": 40,
+        "B": 20,
+        "C": 31
+      },
+      "required_bounds_nums": [
+        "91",
+        "11"
+      ]
+    },
+    {
+      "id": "prob_067",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 3, and N % 7 == 3.",
+      "ground_truth": {
+        "N": 38
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_068",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 164 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 12, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 72,
+        "B": 40,
+        "C": 32,
+        "D": 20
+      },
+      "required_bounds_nums": [
+        "164",
+        "12",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_069",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 37, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "37"
+      ]
+    },
+    {
+      "id": "prob_070",
+      "family": "2var_distractor",
+      "prompt": "In rack 89, two pools X and Y hold 110 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 88,
+        "Y": 22
+      },
+      "required_bounds_nums": [
+        "110",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_071",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 93 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 13 more jobs than Queue B (C == B + 13). Find A, B, and C.",
+      "ground_truth": {
+        "A": 40,
+        "B": 20,
+        "C": 33
+      },
+      "required_bounds_nums": [
+        "93",
+        "13"
+      ]
+    },
+    {
+      "id": "prob_072",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 1, and N % 7 == 5.",
+      "ground_truth": {
+        "N": 26
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_073",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 115 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 5, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 50,
+        "B": 30,
+        "C": 20,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "115",
+        "5",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_074",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 32, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "32"
+      ]
+    },
+    {
+      "id": "prob_075",
+      "family": "2var_distractor",
+      "prompt": "In rack 90, two pools X and Y hold 100 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 75,
+        "Y": 25
+      },
+      "required_bounds_nums": [
+        "100",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_076",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 64 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 8 more jobs than Queue B (C == B + 8). Find A, B, and C.",
+      "ground_truth": {
+        "A": 28,
+        "B": 14,
+        "C": 22
+      },
+      "required_bounds_nums": [
+        "64",
+        "8"
+      ]
+    },
+    {
+      "id": "prob_077",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 1, and N % 7 == 0.",
+      "ground_truth": {
+        "N": 21
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_078",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 133 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 14, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 59,
+        "B": 30,
+        "C": 29,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "133",
+        "14",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_079",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 46, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "46"
+      ]
+    },
+    {
+      "id": "prob_080",
+      "family": "2var_distractor",
+      "prompt": "In rack 33, two pools X and Y hold 60 GB combined (X > 0, Y > 0). Pool X holds 3 times as much as Pool Y (X == 3 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 45,
+        "Y": 15
+      },
+      "required_bounds_nums": [
+        "60",
+        "3"
+      ]
+    },
+    {
+      "id": "prob_081",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 96 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 20 more jobs than Queue B (C == B + 20). Find A, B, and C.",
+      "ground_truth": {
+        "A": 38,
+        "B": 19,
+        "C": 39
+      },
+      "required_bounds_nums": [
+        "96",
+        "20"
+      ]
+    },
+    {
+      "id": "prob_082",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 1, and N % 7 == 1.",
+      "ground_truth": {
+        "N": 71
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_083",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 87 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 12, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 39,
+        "B": 18,
+        "C": 21,
+        "D": 9
+      },
+      "required_bounds_nums": [
+        "87",
+        "12",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_084",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 29, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 1,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "29"
+      ]
+    },
+    {
+      "id": "prob_085",
+      "family": "2var_distractor",
+      "prompt": "In rack 18, two pools X and Y hold 135 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 108,
+        "Y": 27
+      },
+      "required_bounds_nums": [
+        "135",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_086",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 96 jobs in total (A > 0, B > 0, C > 0). Queue B processes half as many jobs as Queue A (A == 2 * B), and Queue C processes 20 more jobs than Queue B (C == B + 20). Find A, B, and C.",
+      "ground_truth": {
+        "A": 38,
+        "B": 19,
+        "C": 39
+      },
+      "required_bounds_nums": [
+        "96",
+        "20"
+      ]
+    },
+    {
+      "id": "prob_087",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 2, N % 5 == 1, and N % 7 == 6.",
+      "ground_truth": {
+        "N": 41
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_088",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 145 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 6, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 63,
+        "B": 38,
+        "C": 25,
+        "D": 19
+      },
+      "required_bounds_nums": [
+        "145",
+        "6",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_089",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 48, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 8
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "48"
+      ]
+    },
+    {
+      "id": "prob_090",
+      "family": "2var_distractor",
+      "prompt": "In rack 71, two pools X and Y hold 225 GB combined (X > 0, Y > 0). Pool X holds 4 times as much as Pool Y (X == 4 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 180,
+        "Y": 45
+      },
+      "required_bounds_nums": [
+        "225",
+        "4"
+      ]
+    },
+    {
+      "id": "prob_091",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 134 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 14 more jobs than Queue B (C == B + 14). Find A, B, and C.",
+      "ground_truth": {
+        "A": 72,
+        "B": 24,
+        "C": 38
+      },
+      "required_bounds_nums": [
+        "134",
+        "14"
+      ]
+    },
+    {
+      "id": "prob_092",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 1, N % 5 == 2, and N % 7 == 5.",
+      "ground_truth": {
+        "N": 82
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_093",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 129 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 12, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 57,
+        "B": 30,
+        "C": 27,
+        "D": 15
+      },
+      "required_bounds_nums": [
+        "129",
+        "12",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_094",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 54, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 3,
+        "C": 10
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "54"
+      ]
+    },
+    {
+      "id": "prob_095",
+      "family": "2var_distractor",
+      "prompt": "In rack 32, two pools X and Y hold 36 GB combined (X > 0, Y > 0). Pool X holds 2 times as much as Pool Y (X == 2 * Y). Find X and Y (ignore the rack number).",
+      "ground_truth": {
+        "X": 24,
+        "Y": 12
+      },
+      "required_bounds_nums": [
+        "36",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_096",
+      "family": "3var_inverted",
+      "prompt": "Three queues A, B, C process 69 jobs in total (A > 0, B > 0, C > 0). Queue B processes one-third as many jobs as Queue A (A == 3 * B), and Queue C processes 19 more jobs than Queue B (C == B + 19). Find A, B, and C.",
+      "ground_truth": {
+        "A": 30,
+        "B": 10,
+        "C": 29
+      },
+      "required_bounds_nums": [
+        "69",
+        "19"
+      ]
+    },
+    {
+      "id": "prob_097",
+      "family": "modulo_bounds",
+      "prompt": "Find an integer N (where N > 0 and N < 100) such that: N % 3 == 0, N % 5 == 0, and N % 7 == 5.",
+      "ground_truth": {
+        "N": 75
+      },
+      "required_bounds_nums": [
+        "0",
+        "100",
+        "3",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "id": "prob_098",
+      "family": "4var_hierarchy",
+      "prompt": "Four nodes A, B, C, D have 68 cores in total (A > 0, B > 0, C > 0, D > 0). C == D + 13, B == 2 * D, and A == B + C. Find A, B, C, and D.",
+      "ground_truth": {
+        "A": 31,
+        "B": 12,
+        "C": 19,
+        "D": 6
+      },
+      "required_bounds_nums": [
+        "68",
+        "13",
+        "2"
+      ]
+    },
+    {
+      "id": "prob_099",
+      "family": "budget_inequality",
+      "prompt": "We buy GPU nodes G and CPU nodes C where G >= 1 and C >= 1. 8 * G + 3 * C == 37, and we require C > G. Find G and C.",
+      "ground_truth": {
+        "G": 2,
+        "C": 7
+      },
+      "required_bounds_nums": [
+        "1",
+        "8",
+        "3",
+        "37"
+      ]
+    }
+  ]
+}

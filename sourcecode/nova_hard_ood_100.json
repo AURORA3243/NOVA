@@ -1,0 +1,1432 @@
+[
+  {
+    "id": "ood_000",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters P, Q, and R (P > 0, Q > 0, R > 0), Q handles one-third as many requests as P, while Q handles 22 fewer requests than R. Altogether they handle 97 requests. Determine P, Q, and R.",
+    "ground_truth": {
+      "P": 45,
+      "Q": 15,
+      "R": 37
+    },
+    "required_bounds_nums": [
+      "97",
+      "22"
+    ]
+  },
+  {
+    "id": "ood_001",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks H and K (H > 0, K > 0) have a combined charge of 110 Wh. The difference between H and K is 16 Wh, with H being larger than K. Find H and K.",
+    "ground_truth": {
+      "H": 63,
+      "K": 47
+    },
+    "required_bounds_nums": [
+      "110",
+      "16"
+    ]
+  },
+  {
+    "id": "ood_002",
+    "family": "ood_type_3",
+    "prompt": "In rack 39 cooled by 12 fans on port 9000, two positive caches E and F (E > 0, F > 0) store 196 MB combined. Cache E stores 3 times as much as F. Find E and F (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "E": 147,
+      "F": 49
+    },
+    "required_bounds_nums": [
+      "196",
+      "3"
+    ]
+  },
+  {
+    "id": "ood_003",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools L and M (L > 0, M > 0) contain 199 threads in total. Pool L has 24 more threads than 4 times Pool M. Find L and M.",
+    "ground_truth": {
+      "L": 164,
+      "M": 35
+    },
+    "required_bounds_nums": [
+      "199",
+      "4",
+      "24"
+    ]
+  },
+  {
+    "id": "ood_004",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions U and V (U > 0, V > 0) occupy 170 GB in total. Partition V is one-fifth (20%) of the total size, meaning U is 4 times as large as V. Find U and V.",
+    "ground_truth": {
+      "U": 136,
+      "V": 34
+    },
+    "required_bounds_nums": [
+      "170",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_005",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 14 more MB than Z. X uses twice as much as Y. W uses 11 fewer MB than X. The total memory across all four services is 179 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 57,
+      "X": 68,
+      "Y": 34,
+      "Z": 20
+    },
+    "required_bounds_nums": [
+      "179",
+      "14",
+      "11"
+    ]
+  },
+  {
+    "id": "ood_006",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers J, K, and L (J > 0, K > 0, L > 0) satisfy pairwise sums: J plus K equals 34, K plus L equals 38, and J plus L equals 42. Find J, K, and L.",
+    "ground_truth": {
+      "J": 19,
+      "K": 15,
+      "L": 23
+    },
+    "required_bounds_nums": [
+      "34",
+      "38",
+      "42"
+    ]
+  },
+  {
+    "id": "ood_007",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 74 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 28,
+      "B": 18,
+      "C": 12,
+      "D": 10,
+      "E": 6
+    },
+    "required_bounds_nums": [
+      "74",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_008",
+    "family": "ood_type_9",
+    "prompt": "Three positive items P, Q, and R (P > 0, Q > 0, R > 0) cost 103 dollars altogether. Item P costs 6 dollars less than Q, and item R costs 22 dollars more than Q. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 23,
+      "Q": 29,
+      "R": 51
+    },
+    "required_bounds_nums": [
+      "103",
+      "6",
+      "22"
+    ]
+  },
+  {
+    "id": "ood_009",
+    "family": "ood_type_10",
+    "prompt": "Two positive links H and K (H > 0, K > 0) carry 30 Gbps combined. Twice H is equal to three times K. Find H and K.",
+    "ground_truth": {
+      "H": 18,
+      "K": 12
+    },
+    "required_bounds_nums": [
+      "30"
+    ]
+  },
+  {
+    "id": "ood_010",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters J, K, and L (J > 0, K > 0, L > 0), K handles one-fourth as many requests as J, while K handles 21 fewer requests than L. Altogether they handle 249 requests. Determine J, K, and L.",
+    "ground_truth": {
+      "J": 152,
+      "K": 38,
+      "L": 59
+    },
+    "required_bounds_nums": [
+      "249",
+      "21"
+    ]
+  },
+  {
+    "id": "ood_011",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks L and M (L > 0, M > 0) have a combined charge of 146 Wh. The difference between L and M is 30 Wh, with L being larger than M. Find L and M.",
+    "ground_truth": {
+      "L": 88,
+      "M": 58
+    },
+    "required_bounds_nums": [
+      "146",
+      "30"
+    ]
+  },
+  {
+    "id": "ood_012",
+    "family": "ood_type_3",
+    "prompt": "In rack 37 cooled by 8 fans on port 5432, two positive caches U and V (U > 0, V > 0) store 144 MB combined. Cache U stores 3 times as much as V. Find U and V (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "U": 108,
+      "V": 36
+    },
+    "required_bounds_nums": [
+      "144",
+      "3"
+    ]
+  },
+  {
+    "id": "ood_013",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools H and K (H > 0, K > 0) contain 163 threads in total. Pool H has 23 more threads than 3 times Pool K. Find H and K.",
+    "ground_truth": {
+      "H": 128,
+      "K": 35
+    },
+    "required_bounds_nums": [
+      "163",
+      "3",
+      "23"
+    ]
+  },
+  {
+    "id": "ood_014",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions E and F (E > 0, F > 0) occupy 132 GB in total. Partition F is one-fourth (25%) of the total size, meaning E is 3 times as large as F. Find E and F.",
+    "ground_truth": {
+      "E": 99,
+      "F": 33
+    },
+    "required_bounds_nums": [
+      "132",
+      "3"
+    ]
+  },
+  {
+    "id": "ood_015",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 6 more MB than Z. X uses twice as much as Y. W uses 12 fewer MB than X. The total memory across all four services is 96 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 26,
+      "X": 38,
+      "Y": 19,
+      "Z": 13
+    },
+    "required_bounds_nums": [
+      "96",
+      "6",
+      "12"
+    ]
+  },
+  {
+    "id": "ood_016",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers P, Q, and R (P > 0, Q > 0, R > 0) satisfy pairwise sums: P plus Q equals 53, Q plus R equals 60, and P plus R equals 65. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 29,
+      "Q": 24,
+      "R": 36
+    },
+    "required_bounds_nums": [
+      "53",
+      "60",
+      "65"
+    ]
+  },
+  {
+    "id": "ood_017",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 128 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 46,
+      "B": 30,
+      "C": 24,
+      "D": 16,
+      "E": 12
+    },
+    "required_bounds_nums": [
+      "128",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_018",
+    "family": "ood_type_9",
+    "prompt": "Three positive items J, K, and L (J > 0, K > 0, L > 0) cost 75 dollars altogether. Item J costs 14 dollars less than K, and item L costs 17 dollars more than K. Find J, K, and L.",
+    "ground_truth": {
+      "J": 10,
+      "K": 24,
+      "L": 41
+    },
+    "required_bounds_nums": [
+      "75",
+      "14",
+      "17"
+    ]
+  },
+  {
+    "id": "ood_019",
+    "family": "ood_type_10",
+    "prompt": "Two positive links L and M (L > 0, M > 0) carry 30 Gbps combined. Twice L is equal to three times M. Find L and M.",
+    "ground_truth": {
+      "L": 18,
+      "M": 12
+    },
+    "required_bounds_nums": [
+      "30"
+    ]
+  },
+  {
+    "id": "ood_020",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters P, Q, and R (P > 0, Q > 0, R > 0), Q handles one-fourth as many requests as P, while Q handles 17 fewer requests than R. Altogether they handle 251 requests. Determine P, Q, and R.",
+    "ground_truth": {
+      "P": 156,
+      "Q": 39,
+      "R": 56
+    },
+    "required_bounds_nums": [
+      "251",
+      "17"
+    ]
+  },
+  {
+    "id": "ood_021",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks H and K (H > 0, K > 0) have a combined charge of 115 Wh. The difference between H and K is 39 Wh, with H being larger than K. Find H and K.",
+    "ground_truth": {
+      "H": 77,
+      "K": 38
+    },
+    "required_bounds_nums": [
+      "115",
+      "39"
+    ]
+  },
+  {
+    "id": "ood_022",
+    "family": "ood_type_3",
+    "prompt": "In rack 65 cooled by 8 fans on port 8080, two positive caches E and F (E > 0, F > 0) store 196 MB combined. Cache E stores 3 times as much as F. Find E and F (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "E": 147,
+      "F": 49
+    },
+    "required_bounds_nums": [
+      "196",
+      "3"
+    ]
+  },
+  {
+    "id": "ood_023",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools L and M (L > 0, M > 0) contain 131 threads in total. Pool L has 20 more threads than 2 times Pool M. Find L and M.",
+    "ground_truth": {
+      "L": 94,
+      "M": 37
+    },
+    "required_bounds_nums": [
+      "131",
+      "2",
+      "20"
+    ]
+  },
+  {
+    "id": "ood_024",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions U and V (U > 0, V > 0) occupy 110 GB in total. Partition V is one-fifth (20%) of the total size, meaning U is 4 times as large as V. Find U and V.",
+    "ground_truth": {
+      "U": 88,
+      "V": 22
+    },
+    "required_bounds_nums": [
+      "110",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_025",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 13 more MB than Z. X uses twice as much as Y. W uses 8 fewer MB than X. The total memory across all four services is 189 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 62,
+      "X": 70,
+      "Y": 35,
+      "Z": 22
+    },
+    "required_bounds_nums": [
+      "189",
+      "13",
+      "8"
+    ]
+  },
+  {
+    "id": "ood_026",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers J, K, and L (J > 0, K > 0, L > 0) satisfy pairwise sums: J plus K equals 67, K plus L equals 76, and J plus L equals 87. Find J, K, and L.",
+    "ground_truth": {
+      "J": 39,
+      "K": 28,
+      "L": 48
+    },
+    "required_bounds_nums": [
+      "67",
+      "76",
+      "87"
+    ]
+  },
+  {
+    "id": "ood_027",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 137 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 49,
+      "B": 32,
+      "C": 26,
+      "D": 17,
+      "E": 13
+    },
+    "required_bounds_nums": [
+      "137",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_028",
+    "family": "ood_type_9",
+    "prompt": "Three positive items P, Q, and R (P > 0, Q > 0, R > 0) cost 118 dollars altogether. Item P costs 5 dollars less than Q, and item R costs 15 dollars more than Q. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 31,
+      "Q": 36,
+      "R": 51
+    },
+    "required_bounds_nums": [
+      "118",
+      "5",
+      "15"
+    ]
+  },
+  {
+    "id": "ood_029",
+    "family": "ood_type_10",
+    "prompt": "Two positive links H and K (H > 0, K > 0) carry 50 Gbps combined. Twice H is equal to three times K. Find H and K.",
+    "ground_truth": {
+      "H": 30,
+      "K": 20
+    },
+    "required_bounds_nums": [
+      "50"
+    ]
+  },
+  {
+    "id": "ood_030",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters J, K, and L (J > 0, K > 0, L > 0), K handles half as many requests as J, while K handles 22 fewer requests than L. Altogether they handle 174 requests. Determine J, K, and L.",
+    "ground_truth": {
+      "J": 76,
+      "K": 38,
+      "L": 60
+    },
+    "required_bounds_nums": [
+      "174",
+      "22"
+    ]
+  },
+  {
+    "id": "ood_031",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks L and M (L > 0, M > 0) have a combined charge of 130 Wh. The difference between L and M is 16 Wh, with L being larger than M. Find L and M.",
+    "ground_truth": {
+      "L": 73,
+      "M": 57
+    },
+    "required_bounds_nums": [
+      "130",
+      "16"
+    ]
+  },
+  {
+    "id": "ood_032",
+    "family": "ood_type_3",
+    "prompt": "In rack 65 cooled by 6 fans on port 5432, two positive caches U and V (U > 0, V > 0) store 132 MB combined. Cache U stores 2 times as much as V. Find U and V (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "U": 88,
+      "V": 44
+    },
+    "required_bounds_nums": [
+      "132",
+      "2"
+    ]
+  },
+  {
+    "id": "ood_033",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools H and K (H > 0, K > 0) contain 138 threads in total. Pool H has 27 more threads than 2 times Pool K. Find H and K.",
+    "ground_truth": {
+      "H": 101,
+      "K": 37
+    },
+    "required_bounds_nums": [
+      "138",
+      "2",
+      "27"
+    ]
+  },
+  {
+    "id": "ood_034",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions E and F (E > 0, F > 0) occupy 155 GB in total. Partition F is one-fifth (20%) of the total size, meaning E is 4 times as large as F. Find E and F.",
+    "ground_truth": {
+      "E": 124,
+      "F": 31
+    },
+    "required_bounds_nums": [
+      "155",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_035",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 13 more MB than Z. X uses twice as much as Y. W uses 8 fewer MB than X. The total memory across all four services is 147 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 48,
+      "X": 56,
+      "Y": 28,
+      "Z": 15
+    },
+    "required_bounds_nums": [
+      "147",
+      "13",
+      "8"
+    ]
+  },
+  {
+    "id": "ood_036",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers P, Q, and R (P > 0, Q > 0, R > 0) satisfy pairwise sums: P plus Q equals 56, Q plus R equals 64, and P plus R equals 66. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 29,
+      "Q": 27,
+      "R": 37
+    },
+    "required_bounds_nums": [
+      "56",
+      "64",
+      "66"
+    ]
+  },
+  {
+    "id": "ood_037",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 137 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 49,
+      "B": 32,
+      "C": 26,
+      "D": 17,
+      "E": 13
+    },
+    "required_bounds_nums": [
+      "137",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_038",
+    "family": "ood_type_9",
+    "prompt": "Three positive items J, K, and L (J > 0, K > 0, L > 0) cost 145 dollars altogether. Item J costs 13 dollars less than K, and item L costs 23 dollars more than K. Find J, K, and L.",
+    "ground_truth": {
+      "J": 32,
+      "K": 45,
+      "L": 68
+    },
+    "required_bounds_nums": [
+      "145",
+      "13",
+      "23"
+    ]
+  },
+  {
+    "id": "ood_039",
+    "family": "ood_type_10",
+    "prompt": "Two positive links L and M (L > 0, M > 0) carry 90 Gbps combined. Twice L is equal to three times M. Find L and M.",
+    "ground_truth": {
+      "L": 54,
+      "M": 36
+    },
+    "required_bounds_nums": [
+      "90"
+    ]
+  },
+  {
+    "id": "ood_040",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters P, Q, and R (P > 0, Q > 0, R > 0), Q handles half as many requests as P, while Q handles 15 fewer requests than R. Altogether they handle 115 requests. Determine P, Q, and R.",
+    "ground_truth": {
+      "P": 50,
+      "Q": 25,
+      "R": 40
+    },
+    "required_bounds_nums": [
+      "115",
+      "15"
+    ]
+  },
+  {
+    "id": "ood_041",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks H and K (H > 0, K > 0) have a combined charge of 74 Wh. The difference between H and K is 10 Wh, with H being larger than K. Find H and K.",
+    "ground_truth": {
+      "H": 42,
+      "K": 32
+    },
+    "required_bounds_nums": [
+      "74",
+      "10"
+    ]
+  },
+  {
+    "id": "ood_042",
+    "family": "ood_type_3",
+    "prompt": "In rack 15 cooled by 12 fans on port 8080, two positive caches E and F (E > 0, F > 0) store 258 MB combined. Cache E stores 5 times as much as F. Find E and F (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "E": 215,
+      "F": 43
+    },
+    "required_bounds_nums": [
+      "258",
+      "5"
+    ]
+  },
+  {
+    "id": "ood_043",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools L and M (L > 0, M > 0) contain 174 threads in total. Pool L has 18 more threads than 3 times Pool M. Find L and M.",
+    "ground_truth": {
+      "L": 135,
+      "M": 39
+    },
+    "required_bounds_nums": [
+      "174",
+      "3",
+      "18"
+    ]
+  },
+  {
+    "id": "ood_044",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions U and V (U > 0, V > 0) occupy 72 GB in total. Partition V is one-fourth (25%) of the total size, meaning U is 3 times as large as V. Find U and V.",
+    "ground_truth": {
+      "U": 54,
+      "V": 18
+    },
+    "required_bounds_nums": [
+      "72",
+      "3"
+    ]
+  },
+  {
+    "id": "ood_045",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 12 more MB than Z. X uses twice as much as Y. W uses 11 fewer MB than X. The total memory across all four services is 163 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 51,
+      "X": 62,
+      "Y": 31,
+      "Z": 19
+    },
+    "required_bounds_nums": [
+      "163",
+      "12",
+      "11"
+    ]
+  },
+  {
+    "id": "ood_046",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers J, K, and L (J > 0, K > 0, L > 0) satisfy pairwise sums: J plus K equals 67, K plus L equals 88, and J plus L equals 77. Find J, K, and L.",
+    "ground_truth": {
+      "J": 28,
+      "K": 39,
+      "L": 49
+    },
+    "required_bounds_nums": [
+      "67",
+      "88",
+      "77"
+    ]
+  },
+  {
+    "id": "ood_047",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 119 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 43,
+      "B": 28,
+      "C": 22,
+      "D": 15,
+      "E": 11
+    },
+    "required_bounds_nums": [
+      "119",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_048",
+    "family": "ood_type_9",
+    "prompt": "Three positive items P, Q, and R (P > 0, Q > 0, R > 0) cost 123 dollars altogether. Item P costs 5 dollars less than Q, and item R costs 17 dollars more than Q. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 32,
+      "Q": 37,
+      "R": 54
+    },
+    "required_bounds_nums": [
+      "123",
+      "5",
+      "17"
+    ]
+  },
+  {
+    "id": "ood_049",
+    "family": "ood_type_10",
+    "prompt": "Two positive links H and K (H > 0, K > 0) carry 80 Gbps combined. Twice H is equal to three times K. Find H and K.",
+    "ground_truth": {
+      "H": 48,
+      "K": 32
+    },
+    "required_bounds_nums": [
+      "80"
+    ]
+  },
+  {
+    "id": "ood_050",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters J, K, and L (J > 0, K > 0, L > 0), K handles half as many requests as J, while K handles 20 fewer requests than L. Altogether they handle 124 requests. Determine J, K, and L.",
+    "ground_truth": {
+      "J": 52,
+      "K": 26,
+      "L": 46
+    },
+    "required_bounds_nums": [
+      "124",
+      "20"
+    ]
+  },
+  {
+    "id": "ood_051",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks L and M (L > 0, M > 0) have a combined charge of 160 Wh. The difference between L and M is 42 Wh, with L being larger than M. Find L and M.",
+    "ground_truth": {
+      "L": 101,
+      "M": 59
+    },
+    "required_bounds_nums": [
+      "160",
+      "42"
+    ]
+  },
+  {
+    "id": "ood_052",
+    "family": "ood_type_3",
+    "prompt": "In rack 44 cooled by 6 fans on port 5432, two positive caches U and V (U > 0, V > 0) store 246 MB combined. Cache U stores 5 times as much as V. Find U and V (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "U": 205,
+      "V": 41
+    },
+    "required_bounds_nums": [
+      "246",
+      "5"
+    ]
+  },
+  {
+    "id": "ood_053",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools H and K (H > 0, K > 0) contain 102 threads in total. Pool H has 27 more threads than 2 times Pool K. Find H and K.",
+    "ground_truth": {
+      "H": 77,
+      "K": 25
+    },
+    "required_bounds_nums": [
+      "102",
+      "2",
+      "27"
+    ]
+  },
+  {
+    "id": "ood_054",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions E and F (E > 0, F > 0) occupy 125 GB in total. Partition F is one-fifth (20%) of the total size, meaning E is 4 times as large as F. Find E and F.",
+    "ground_truth": {
+      "E": 100,
+      "F": 25
+    },
+    "required_bounds_nums": [
+      "125",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_055",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 6 more MB than Z. X uses twice as much as Y. W uses 7 fewer MB than X. The total memory across all four services is 101 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 31,
+      "X": 38,
+      "Y": 19,
+      "Z": 13
+    },
+    "required_bounds_nums": [
+      "101",
+      "6",
+      "7"
+    ]
+  },
+  {
+    "id": "ood_056",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers P, Q, and R (P > 0, Q > 0, R > 0) satisfy pairwise sums: P plus Q equals 77, Q plus R equals 86, and P plus R equals 79. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 35,
+      "Q": 42,
+      "R": 44
+    },
+    "required_bounds_nums": [
+      "77",
+      "86",
+      "79"
+    ]
+  },
+  {
+    "id": "ood_057",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 83 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 31,
+      "B": 20,
+      "C": 14,
+      "D": 11,
+      "E": 7
+    },
+    "required_bounds_nums": [
+      "83",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_058",
+    "family": "ood_type_9",
+    "prompt": "Three positive items J, K, and L (J > 0, K > 0, L > 0) cost 107 dollars altogether. Item J costs 5 dollars less than K, and item L costs 10 dollars more than K. Find J, K, and L.",
+    "ground_truth": {
+      "J": 29,
+      "K": 34,
+      "L": 44
+    },
+    "required_bounds_nums": [
+      "107",
+      "5",
+      "10"
+    ]
+  },
+  {
+    "id": "ood_059",
+    "family": "ood_type_10",
+    "prompt": "Two positive links L and M (L > 0, M > 0) carry 30 Gbps combined. Twice L is equal to three times M. Find L and M.",
+    "ground_truth": {
+      "L": 18,
+      "M": 12
+    },
+    "required_bounds_nums": [
+      "30"
+    ]
+  },
+  {
+    "id": "ood_060",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters P, Q, and R (P > 0, Q > 0, R > 0), Q handles one-fourth as many requests as P, while Q handles 23 fewer requests than R. Altogether they handle 179 requests. Determine P, Q, and R.",
+    "ground_truth": {
+      "P": 104,
+      "Q": 26,
+      "R": 49
+    },
+    "required_bounds_nums": [
+      "179",
+      "23"
+    ]
+  },
+  {
+    "id": "ood_061",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks H and K (H > 0, K > 0) have a combined charge of 62 Wh. The difference between H and K is 22 Wh, with H being larger than K. Find H and K.",
+    "ground_truth": {
+      "H": 42,
+      "K": 20
+    },
+    "required_bounds_nums": [
+      "62",
+      "22"
+    ]
+  },
+  {
+    "id": "ood_062",
+    "family": "ood_type_3",
+    "prompt": "In rack 42 cooled by 12 fans on port 8080, two positive caches E and F (E > 0, F > 0) store 96 MB combined. Cache E stores 5 times as much as F. Find E and F (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "E": 80,
+      "F": 16
+    },
+    "required_bounds_nums": [
+      "96",
+      "5"
+    ]
+  },
+  {
+    "id": "ood_063",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools L and M (L > 0, M > 0) contain 188 threads in total. Pool L has 28 more threads than 3 times Pool M. Find L and M.",
+    "ground_truth": {
+      "L": 148,
+      "M": 40
+    },
+    "required_bounds_nums": [
+      "188",
+      "3",
+      "28"
+    ]
+  },
+  {
+    "id": "ood_064",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions U and V (U > 0, V > 0) occupy 70 GB in total. Partition V is one-fifth (20%) of the total size, meaning U is 4 times as large as V. Find U and V.",
+    "ground_truth": {
+      "U": 56,
+      "V": 14
+    },
+    "required_bounds_nums": [
+      "70",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_065",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 10 more MB than Z. X uses twice as much as Y. W uses 11 fewer MB than X. The total memory across all four services is 87 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 25,
+      "X": 36,
+      "Y": 18,
+      "Z": 8
+    },
+    "required_bounds_nums": [
+      "87",
+      "10",
+      "11"
+    ]
+  },
+  {
+    "id": "ood_066",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers J, K, and L (J > 0, K > 0, L > 0) satisfy pairwise sums: J plus K equals 72, K plus L equals 64, and J plus L equals 60. Find J, K, and L.",
+    "ground_truth": {
+      "J": 34,
+      "K": 38,
+      "L": 26
+    },
+    "required_bounds_nums": [
+      "72",
+      "64",
+      "60"
+    ]
+  },
+  {
+    "id": "ood_067",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 137 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 49,
+      "B": 32,
+      "C": 26,
+      "D": 17,
+      "E": 13
+    },
+    "required_bounds_nums": [
+      "137",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_068",
+    "family": "ood_type_9",
+    "prompt": "Three positive items P, Q, and R (P > 0, Q > 0, R > 0) cost 81 dollars altogether. Item P costs 12 dollars less than Q, and item R costs 12 dollars more than Q. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 15,
+      "Q": 27,
+      "R": 39
+    },
+    "required_bounds_nums": [
+      "81",
+      "12",
+      "12"
+    ]
+  },
+  {
+    "id": "ood_069",
+    "family": "ood_type_10",
+    "prompt": "Two positive links H and K (H > 0, K > 0) carry 125 Gbps combined. Twice H is equal to three times K. Find H and K.",
+    "ground_truth": {
+      "H": 75,
+      "K": 50
+    },
+    "required_bounds_nums": [
+      "125"
+    ]
+  },
+  {
+    "id": "ood_070",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters J, K, and L (J > 0, K > 0, L > 0), K handles one-fourth as many requests as J, while K handles 22 fewer requests than L. Altogether they handle 262 requests. Determine J, K, and L.",
+    "ground_truth": {
+      "J": 160,
+      "K": 40,
+      "L": 62
+    },
+    "required_bounds_nums": [
+      "262",
+      "22"
+    ]
+  },
+  {
+    "id": "ood_071",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks L and M (L > 0, M > 0) have a combined charge of 81 Wh. The difference between L and M is 15 Wh, with L being larger than M. Find L and M.",
+    "ground_truth": {
+      "L": 48,
+      "M": 33
+    },
+    "required_bounds_nums": [
+      "81",
+      "15"
+    ]
+  },
+  {
+    "id": "ood_072",
+    "family": "ood_type_3",
+    "prompt": "In rack 64 cooled by 6 fans on port 9000, two positive caches U and V (U > 0, V > 0) store 132 MB combined. Cache U stores 5 times as much as V. Find U and V (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "U": 110,
+      "V": 22
+    },
+    "required_bounds_nums": [
+      "132",
+      "5"
+    ]
+  },
+  {
+    "id": "ood_073",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools H and K (H > 0, K > 0) contain 115 threads in total. Pool H has 20 more threads than 4 times Pool K. Find H and K.",
+    "ground_truth": {
+      "H": 96,
+      "K": 19
+    },
+    "required_bounds_nums": [
+      "115",
+      "4",
+      "20"
+    ]
+  },
+  {
+    "id": "ood_074",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions E and F (E > 0, F > 0) occupy 175 GB in total. Partition F is one-fifth (20%) of the total size, meaning E is 4 times as large as F. Find E and F.",
+    "ground_truth": {
+      "E": 140,
+      "F": 35
+    },
+    "required_bounds_nums": [
+      "175",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_075",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 13 more MB than Z. X uses twice as much as Y. W uses 7 fewer MB than X. The total memory across all four services is 118 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 39,
+      "X": 46,
+      "Y": 23,
+      "Z": 10
+    },
+    "required_bounds_nums": [
+      "118",
+      "13",
+      "7"
+    ]
+  },
+  {
+    "id": "ood_076",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers P, Q, and R (P > 0, Q > 0, R > 0) satisfy pairwise sums: P plus Q equals 39, Q plus R equals 39, and P plus R equals 48. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 24,
+      "Q": 15,
+      "R": 24
+    },
+    "required_bounds_nums": [
+      "39",
+      "39",
+      "48"
+    ]
+  },
+  {
+    "id": "ood_077",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 119 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 43,
+      "B": 28,
+      "C": 22,
+      "D": 15,
+      "E": 11
+    },
+    "required_bounds_nums": [
+      "119",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_078",
+    "family": "ood_type_9",
+    "prompt": "Three positive items J, K, and L (J > 0, K > 0, L > 0) cost 147 dollars altogether. Item J costs 6 dollars less than K, and item L costs 9 dollars more than K. Find J, K, and L.",
+    "ground_truth": {
+      "J": 42,
+      "K": 48,
+      "L": 57
+    },
+    "required_bounds_nums": [
+      "147",
+      "6",
+      "9"
+    ]
+  },
+  {
+    "id": "ood_079",
+    "family": "ood_type_10",
+    "prompt": "Two positive links L and M (L > 0, M > 0) carry 85 Gbps combined. Twice L is equal to three times M. Find L and M.",
+    "ground_truth": {
+      "L": 51,
+      "M": 34
+    },
+    "required_bounds_nums": [
+      "85"
+    ]
+  },
+  {
+    "id": "ood_080",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters P, Q, and R (P > 0, Q > 0, R > 0), Q handles one-third as many requests as P, while Q handles 6 fewer requests than R. Altogether they handle 166 requests. Determine P, Q, and R.",
+    "ground_truth": {
+      "P": 96,
+      "Q": 32,
+      "R": 38
+    },
+    "required_bounds_nums": [
+      "166",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_081",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks H and K (H > 0, K > 0) have a combined charge of 74 Wh. The difference between H and K is 42 Wh, with H being larger than K. Find H and K.",
+    "ground_truth": {
+      "H": 58,
+      "K": 16
+    },
+    "required_bounds_nums": [
+      "74",
+      "42"
+    ]
+  },
+  {
+    "id": "ood_082",
+    "family": "ood_type_3",
+    "prompt": "In rack 71 cooled by 12 fans on port 5432, two positive caches E and F (E > 0, F > 0) store 132 MB combined. Cache E stores 3 times as much as F. Find E and F (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "E": 99,
+      "F": 33
+    },
+    "required_bounds_nums": [
+      "132",
+      "3"
+    ]
+  },
+  {
+    "id": "ood_083",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools L and M (L > 0, M > 0) contain 82 threads in total. Pool L has 22 more threads than 2 times Pool M. Find L and M.",
+    "ground_truth": {
+      "L": 62,
+      "M": 20
+    },
+    "required_bounds_nums": [
+      "82",
+      "2",
+      "22"
+    ]
+  },
+  {
+    "id": "ood_084",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions U and V (U > 0, V > 0) occupy 140 GB in total. Partition V is one-fifth (20%) of the total size, meaning U is 4 times as large as V. Find U and V.",
+    "ground_truth": {
+      "U": 112,
+      "V": 28
+    },
+    "required_bounds_nums": [
+      "140",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_085",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 7 more MB than Z. X uses twice as much as Y. W uses 6 fewer MB than X. The total memory across all four services is 131 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 42,
+      "X": 48,
+      "Y": 24,
+      "Z": 17
+    },
+    "required_bounds_nums": [
+      "131",
+      "7",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_086",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers J, K, and L (J > 0, K > 0, L > 0) satisfy pairwise sums: J plus K equals 61, K plus L equals 62, and J plus L equals 61. Find J, K, and L.",
+    "ground_truth": {
+      "J": 30,
+      "K": 31,
+      "L": 31
+    },
+    "required_bounds_nums": [
+      "61",
+      "62",
+      "61"
+    ]
+  },
+  {
+    "id": "ood_087",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 119 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 43,
+      "B": 28,
+      "C": 22,
+      "D": 15,
+      "E": 11
+    },
+    "required_bounds_nums": [
+      "119",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_088",
+    "family": "ood_type_9",
+    "prompt": "Three positive items P, Q, and R (P > 0, Q > 0, R > 0) cost 129 dollars altogether. Item P costs 10 dollars less than Q, and item R costs 22 dollars more than Q. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 29,
+      "Q": 39,
+      "R": 61
+    },
+    "required_bounds_nums": [
+      "129",
+      "10",
+      "22"
+    ]
+  },
+  {
+    "id": "ood_089",
+    "family": "ood_type_10",
+    "prompt": "Two positive links H and K (H > 0, K > 0) carry 125 Gbps combined. Twice H is equal to three times K. Find H and K.",
+    "ground_truth": {
+      "H": 75,
+      "K": 50
+    },
+    "required_bounds_nums": [
+      "125"
+    ]
+  },
+  {
+    "id": "ood_090",
+    "family": "ood_type_1",
+    "prompt": "Across three positive clusters J, K, and L (J > 0, K > 0, L > 0), K handles one-fourth as many requests as J, while K handles 8 fewer requests than L. Altogether they handle 122 requests. Determine J, K, and L.",
+    "ground_truth": {
+      "J": 76,
+      "K": 19,
+      "L": 27
+    },
+    "required_bounds_nums": [
+      "122",
+      "8"
+    ]
+  },
+  {
+    "id": "ood_091",
+    "family": "ood_type_2",
+    "prompt": "Two positive power banks L and M (L > 0, M > 0) have a combined charge of 135 Wh. The difference between L and M is 35 Wh, with L being larger than M. Find L and M.",
+    "ground_truth": {
+      "L": 85,
+      "M": 50
+    },
+    "required_bounds_nums": [
+      "135",
+      "35"
+    ]
+  },
+  {
+    "id": "ood_092",
+    "family": "ood_type_3",
+    "prompt": "In rack 15 cooled by 12 fans on port 8080, two positive caches U and V (U > 0, V > 0) store 75 MB combined. Cache U stores 2 times as much as V. Find U and V (ignore rack, fan, and port numbers).",
+    "ground_truth": {
+      "U": 50,
+      "V": 25
+    },
+    "required_bounds_nums": [
+      "75",
+      "2"
+    ]
+  },
+  {
+    "id": "ood_093",
+    "family": "ood_type_4",
+    "prompt": "Two positive worker pools H and K (H > 0, K > 0) contain 158 threads in total. Pool H has 8 more threads than 4 times Pool K. Find H and K.",
+    "ground_truth": {
+      "H": 128,
+      "K": 30
+    },
+    "required_bounds_nums": [
+      "158",
+      "4",
+      "8"
+    ]
+  },
+  {
+    "id": "ood_094",
+    "family": "ood_type_5",
+    "prompt": "Two positive partitions E and F (E > 0, F > 0) occupy 170 GB in total. Partition F is one-fifth (20%) of the total size, meaning E is 4 times as large as F. Find E and F.",
+    "ground_truth": {
+      "E": 136,
+      "F": 34
+    },
+    "required_bounds_nums": [
+      "170",
+      "4"
+    ]
+  },
+  {
+    "id": "ood_095",
+    "family": "ood_type_6",
+    "prompt": "Four positive microservices W, X, Y, and Z (W > 0, X > 0, Y > 0, Z > 0) run concurrently. Y uses 8 more MB than Z. X uses twice as much as Y. W uses 11 fewer MB than X. The total memory across all four services is 137 MB. Find W, X, Y, and Z.",
+    "ground_truth": {
+      "W": 41,
+      "X": 52,
+      "Y": 26,
+      "Z": 18
+    },
+    "required_bounds_nums": [
+      "137",
+      "8",
+      "11"
+    ]
+  },
+  {
+    "id": "ood_096",
+    "family": "ood_type_7",
+    "prompt": "Three positive integers P, Q, and R (P > 0, Q > 0, R > 0) satisfy pairwise sums: P plus Q equals 70, Q plus R equals 55, and P plus R equals 53. Find P, Q, and R.",
+    "ground_truth": {
+      "P": 34,
+      "Q": 36,
+      "R": 19
+    },
+    "required_bounds_nums": [
+      "70",
+      "55",
+      "53"
+    ]
+  },
+  {
+    "id": "ood_097",
+    "family": "ood_type_8",
+    "prompt": "Five positive sensors A, B, C, D, E (A > 0, B > 0, C > 0, D > 0, E > 0) report 83 events in total. D reports 4 more than E. C reports 2 times E. B reports 6 more than C. A reports as many as B and D combined. Find A, B, C, D, and E.",
+    "ground_truth": {
+      "A": 31,
+      "B": 20,
+      "C": 14,
+      "D": 11,
+      "E": 7
+    },
+    "required_bounds_nums": [
+      "83",
+      "4",
+      "2",
+      "6"
+    ]
+  },
+  {
+    "id": "ood_098",
+    "family": "ood_type_9",
+    "prompt": "Three positive items J, K, and L (J > 0, K > 0, L > 0) cost 121 dollars altogether. Item J costs 13 dollars less than K, and item L costs 14 dollars more than K. Find J, K, and L.",
+    "ground_truth": {
+      "J": 27,
+      "K": 40,
+      "L": 54
+    },
+    "required_bounds_nums": [
+      "121",
+      "13",
+      "14"
+    ]
+  },
+  {
+    "id": "ood_099",
+    "family": "ood_type_10",
+    "prompt": "Two positive links L and M (L > 0, M > 0) carry 110 Gbps combined. Twice L is equal to three times M. Find L and M.",
+    "ground_truth": {
+      "L": 66,
+      "M": 44
+    },
+    "required_bounds_nums": [
+      "110"
+    ]
+  }
+]
