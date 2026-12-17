@@ -57,6 +57,9 @@ class AgentGuardTests(unittest.TestCase):
         cmd = captured["cmd"]
         self.assertEqual(cmd[0], "/usr/bin/bwrap")
         self.assertIn("--unshare-net", cmd)
+        self.assertIn("--unshare-pid", cmd)
+        self.assertIn("--new-session", cmd)
+        self.assertIn("/home", cmd)
         self.assertIn("--ro-bind", cmd)
         self.assertIn("--bind", cmd)
         self.assertIn("-I", cmd)

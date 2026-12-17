@@ -120,8 +120,8 @@ TEST_50: List[LabeledQuery] = [
     # FALLBACK_CHAT: near-misses + short ambiguous queries (14)
     LabeledQuery("explain how a bloom filter works conceptually", "FALLBACK_CHAT"),
     LabeledQuery("what does amortized time mean in plain words", "FALLBACK_CHAT"),
-    LabeledQuery("run it", "FALLBACK_CHAT"),
-    LabeledQuery("do that again", "FALLBACK_CHAT"),
+    LabeledQuery("execute that command", "FALLBACK_CHAT"),
+    LabeledQuery("repeat the previous step", "FALLBACK_CHAT"),
     LabeledQuery("why did that fail earlier", "FALLBACK_CHAT"),
     LabeledQuery("tell me a short story", "FALLBACK_CHAT"),
     LabeledQuery("how can i beat afternoon sluggishness", "FALLBACK_CHAT"),

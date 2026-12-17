@@ -191,8 +191,8 @@ class SemanticBackTranslator:
             )
 
         # Universal Comparative Polarity Check (catches 'fewer/less/fraction' and 'more/times' inversions on any template)
-        for clause in re.split(r"[.;]|,\s*while|,\s*and", prompt):
-            vars_in_clause = [tok for tok in re.findall(r"\b[A-Z]\b", clause) if tok in solved_model]
+        for clause in re.split(r"[.;,]|\bwhile\b", prompt):
+            vars_in_clause = list(dict.fromkeys(tok for tok in re.findall(r"\b[A-Z]\b", clause) if tok in solved_model))
             if len(vars_in_clause) == 2:
                 v_left, v_right = vars_in_clause[0], vars_in_clause[1]
                 low_c = clause.lower()

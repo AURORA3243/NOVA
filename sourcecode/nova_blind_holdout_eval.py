@@ -1,3 +1,4 @@
+import ast
 import gc
 import math
 import random
@@ -13,6 +14,7 @@ from z3 import Int, Or, Solver, sat
 
 from nova_ablation_ladder import MODEL_ID, WEIGHTS_DIR, DSL_SYSTEM_PROMPT
 from nova_gpu_brain import NovaSmartEngine
+from nova_micro_llm import _ast_to_z3_expr
 
 V2_LORA_DIR = Path("/home/abhiram/NOVA-3/weights/lora_adapters/nova_dsl_lora_v2_ood")
 V3_LORA_DIR = Path("/home/abhiram/NOVA-3/weights/lora_adapters/nova_dsl_lora_v3_diversified")
@@ -136,7 +138,8 @@ def verify_pure_z3_no_prompt_heuristics(dsl_text: str) -> Tuple[str, Optional[Di
         if any(bad in c for bad in ("import", "__", "eval", "exec", ">>", "<<")):
             return "REJECTED_SYNTAX", None
         try:
-            solver.add(eval(c, {"__builtins__": {}}, z3_vars))
+            tree = ast.parse(c, mode="eval")
+            solver.add(_ast_to_z3_expr(tree, z3_vars))
         except Exception:
             return "REJECTED_SYNTAX", None
 

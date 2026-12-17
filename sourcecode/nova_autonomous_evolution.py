@@ -3,18 +3,18 @@ import sqlite3
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Tuple, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 import torch
 import torch.nn.functional as F
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from z3 import Int, Or, Solver, sat
 
 from nova_ablation_ladder import MODEL_ID, WEIGHTS_DIR, DSL_SYSTEM_PROMPT
+from nova_gatekeeper import ConstitutionalZ3Gatekeeper
 from nova_personal_agent import DB_PATH
+from nova_rigorous_study import build_n60_ood_benchmark, wilson_ci
 from nova_semantic_verifier import DomainScopedZ3Verifier
-from nova_rigorous_study import build_n60_ood_benchmark, diagnose_rejection_reason, wilson_ci
 
 Z3_LORA_DIR = Path("/home/abhiram/NOVA-3/weights/lora_adapters/nova_dsl_lora_v2_ood")
 
@@ -38,8 +38,11 @@ class ContrastiveLayerDecoder:
     @torch.no_grad()
     def generate_dola(self, prompt_str: str, max_new_tokens: int = 64, device: str = "cuda") -> str:
         input_ids = self.tokenizer(prompt_str, return_tensors="pt").input_ids.to(device)
-        norm_layer = self.model.base_model.model.model.norm
-        lm_head = self.model.base_model.model.lm_head
+        base_m = getattr(self.model, "base_model", self.model)
+        inner_m = getattr(base_m, "model", base_m)
+        core_m = getattr(inner_m, "model", inner_m)
+        norm_layer = core_m.norm
+        lm_head = inner_m.lm_head
 
         generated = []
         curr_ids = input_ids
@@ -47,11 +50,9 @@ class ContrastiveLayerDecoder:
             out = self.model(input_ids=curr_ids, output_hidden_states=True)
             final_logits = out.logits[0, -1, :].float()
 
-            # Project premature layer hidden state through final RMSNorm and LM Head
             early_hidden = out.hidden_states[self.early_layer][:, -1:, :]
             early_logits = lm_head(norm_layer(early_hidden))[0, 0, :].float()
 
-            # Contrastive log-probability scoring: log P(L_final) - alpha * log P(L_early)
             log_p_final = F.log_softmax(final_logits, dim=-1)
             log_p_early = F.log_softmax(early_logits, dim=-1)
             contrastive_scores = log_p_final - self.alpha * log_p_early
@@ -70,82 +71,235 @@ class ContrastiveLayerDecoder:
 # ==============================================================================
 class Z3GraphOfThoughtsEngine:
     """
-    Implements Method C from the Nova 3.0 Blueprint:
-    When a candidate DSL node fails Z3 verification (UNSAT, syntax error, or partial sum),
-    generates targeted symbolic mutation/backtracking branches in a reasoning DAG and
-    evaluates them against the deterministic Z3 oracle.
+    Implements Method C from the Nova 3.0 Blueprint without prompt-total heuristics:
+    When a candidate DSL node fails Z3 or semantic verification (UNSAT, syntax error,
+    underdetermined, or polarity inversion), generates targeted symbolic backtracking
+    branches in a reasoning DAG and verifies them through both DomainScopedZ3Verifier
+    and ConstitutionalZ3Gatekeeper (AST-whitelisted, no eval()).
     """
 
-    def __init__(self, verifier: DomainScopedZ3Verifier):
-        self.verifier = verifier
+    def __init__(
+        self,
+        verifier: Optional[DomainScopedZ3Verifier] = None,
+        gatekeeper: Optional[ConstitutionalZ3Gatekeeper] = None,
+    ):
+        self.verifier = verifier or DomainScopedZ3Verifier()
+        self.gatekeeper = gatekeeper or ConstitutionalZ3Gatekeeper(
+            max_resource_cap=1_000_000, min_var_bound=1
+        )
 
-    def generate_backtracking_branches(self, prompt: str, failed_dsl: str, failure_reason: str) -> List[Tuple[str, str]]:
-        """Creates candidate child nodes in the Reasoning DAG based on the specific Z3 failure diagnostic."""
-        branches = []
+    @staticmethod
+    def _extract_prompt_vars(prompt: str) -> List[str]:
+        candidates = []
+        for m in re.finditer(r"\b([A-Z])\b", prompt or ""):
+            tok = m.group(1)
+            if tok == "I":
+                continue
+            if tok == "A" and not re.search(
+                r"\bA\b\s*(?:,|and\b|>|<|==|handles|is|has|holds|stores|processes|uses|\))",
+                prompt,
+            ):
+                continue
+            if tok not in candidates:
+                candidates.append(tok)
+        return candidates
 
-        # Branch 1: Syntactic & Variable-Header Alignment Repair
-        expected_vars = []
-        for token in re.findall(r"\b[A-Z]\b", prompt):
-            if token not in expected_vars and token not in ("I", "A") or (token == "A" and "A," in prompt):
-                if token not in expected_vars:
-                    expected_vars.append(token)
-        cleaned = re.sub(r"([A-Za-z0-9_]+)\s*>>\s*([A-Za-z0-9_]+)", r"\1 > 0", failed_dsl)
+    @staticmethod
+    def _normalize_syntax(dsl_text: str) -> str:
+        clean = (dsl_text or "").strip()
+        clean = re.sub(r"([A-Za-z0-9_]+)\s*>>\s*([A-Za-z0-9_]+)", r"\1 > 0", clean)
+        clean = re.sub(r"([A-Za-z0-9_]+)\s*<<\s*([A-Za-z0-9_]+)", r"\1 < \2", clean)
+        # Convert lone '=' to '==' without touching <=, >=, !=, ==
+        clean = re.sub(r"(?<![<>=!])=(?!=)", "==", clean)
+        # Convert implicit multiplication like 2X -> 2 * X
+        clean = re.sub(r"(?<![\w.])(\d+)([A-Za-z_]\w*)", r"\1 * \2", clean)
+        # Normalize comma-separated clauses inside CONSTRAINTS (while preserving commas in VARS)
+        if "CONSTRAINTS:" in clean:
+            head, tail = clean.split("CONSTRAINTS:", 1)
+            tail = re.sub(r"\s*,\s*", "; ", tail.strip())
+            clean = f"{head.rstrip()} CONSTRAINTS: {tail}" if "|" in head else f"{head.rstrip()}\nCONSTRAINTS: {tail}"
+        elif "|" in clean:
+            head, tail = clean.split("|", 1)
+            tail = re.sub(r"\s*,\s*", "; ", tail.strip())
+            clean = f"{head.rstrip()} | {tail}"
+        return clean
+
+    def generate_backtracking_branches(
+        self, prompt: str, failed_dsl: str, failure_reason: str = ""
+    ) -> List[Tuple[str, str]]:
+        """Creates candidate child nodes in the Reasoning DAG based on Z3 diagnostics."""
+        branches: List[Tuple[str, str]] = []
+        seen = {failed_dsl.strip()}
+
+        def _add(name: str, cand: str):
+            c = cand.strip()
+            if c and c not in seen:
+                seen.add(c)
+                branches.append((name, c))
+
+        # Branch 1: Syntactic, Operator & Variable-Header Alignment Repair (preserves pairwise sums)
+        expected_vars = self._extract_prompt_vars(prompt)
+        base_clean = self._normalize_syntax(failed_dsl)
+        if len(expected_vars) >= 2:
+            var_header = ", ".join(expected_vars)
+            if re.search(r"VARS\s*:\s*[^\n|]+", base_clean):
+                base_clean = re.sub(r"VARS\s*:\s*[^\n|]+", f"VARS: {var_header}", base_clean)
+            else:
+                base_clean = f"VARS: {var_header}\nCONSTRAINTS: {base_clean}"
+        _add("Node_1_Syntax_And_Header_Repair", base_clean)
+
+        # Branch 1b: Partial-Sum Repair (only applies if 3-var sum dropped the 3rd variable)
+        partial_sum_fixed = base_clean
         if len(expected_vars) == 3:
             v1, v2, v3 = expected_vars
-            cleaned = re.sub(r"VARS:\s*[^\n]+", f"VARS: {v1}, {v2}, {v3}", cleaned)
             full_sum = f"{v1} + {v2} + {v3}"
-            cleaned = re.sub(rf"\b{v1}\s*\+\s*{v2}\s*==\s*(\d+)", rf"{full_sum} == \1", cleaned)
-        branches.append(("Node_1_Syntax_And_Header_Repair", cleaned))
+            partial_sum_fixed = re.sub(rf"\b{v1}\s*\+\s*{v2}\s*==\s*(\d+)", rf"{full_sum} == \1", base_clean)
+            _add("Node_1b_Partial_Sum_Repair", partial_sum_fixed)
 
-        # Branch 2: Relational Multiplier Inversion (Fixes 'A == 2 * B' <-> 'B == 2 * A' UNSAT errors)
-        inverted_mult = re.sub(
-            r"\b([A-Z])\s*==\s*(\d+)\s*\*\s*([A-Z])\b",
-            r"\3 == \2 * \1",
-            cleaned,
-        )
-        branches.append(("Node_2_Multiplier_Direction_Backtrack", inverted_mult))
+        # Branch 2: Relational Multiplier Inversion ('A == k * B' <-> 'B == k * A')
+        for suffix, src in [("", base_clean), ("_WithSumRepair", partial_sum_fixed)]:
+            inverted_mult = re.sub(
+                r"\b([A-Z][A-Za-z0-9_]*)\s*==\s*(\d+)\s*\*\s*([A-Z][A-Za-z0-9_]*)\b",
+                r"\3 == \2 * \1",
+                src,
+            )
+            _add(f"Node_2_Multiplier_Direction_Backtrack{suffix}", inverted_mult)
 
-        # Branch 3: Additive/Subtractive Offset Inversion ('C == B + d' <-> 'C == B - d' or 'B == C - d')
-        inverted_add = re.sub(
-            r"\b([A-Z])\s*==\s*(\d+)\s*\+\s*([A-Z])\b",
-            r"\1 == \3 - \2",
-            cleaned,
-        )
-        branches.append(("Node_3_Offset_Direction_Backtrack", inverted_add))
+            # Branch 3: Additive/Subtractive Offset Inversion ('C == d + B' / 'C == B + d' -> 'C == B - d')
+            inverted_add = re.sub(
+                r"\b([A-Z][A-Za-z0-9_]*)\s*==\s*(\d+)\s*\+\s*([A-Z][A-Za-z0-9_]*)\b",
+                r"\1 == \3 - \2",
+                src,
+            )
+            inverted_add = re.sub(
+                r"\b([A-Z][A-Za-z0-9_]*)\s*==\s*([A-Z][A-Za-z0-9_]*)\s*\+\s*(\d+)\b",
+                r"\1 == \2 - \3",
+                inverted_add,
+            )
+            _add(f"Node_3_Offset_Direction_Backtrack{suffix}", inverted_add)
 
-        # Branch 4: Combined Multiplier + Offset Backtrack
-        combined = re.sub(
-            r"\b([A-Z])\s*==\s*(\d+)\s*\+\s*([A-Z])\b",
-            r"\1 == \3 - \2",
-            inverted_mult,
-        )
-        branches.append(("Node_4_Joint_Constraint_Backtrack", combined))
+            # Branch 4: Combined Multiplier + Offset Backtrack
+            combined = re.sub(
+                r"\b([A-Z][A-Za-z0-9_]*)\s*==\s*(\d+)\s*\+\s*([A-Z][A-Za-z0-9_]*)\b",
+                r"\1 == \3 - \2",
+                inverted_mult,
+            )
+            combined = re.sub(
+                r"\b([A-Z][A-Za-z0-9_]*)\s*==\s*([A-Z][A-Za-z0-9_]*)\s*\+\s*(\d+)\b",
+                r"\1 == \2 - \3",
+                combined,
+            )
+            _add(f"Node_4_Joint_Constraint_Backtrack{suffix}", combined)
+
+        # Branch 5: Targeted Pair Inversion from Polarity/Fraction Diagnostic
+        pair_match = re.search(r"requires\s+([A-Za-z_]\w*)\s*[<>]\s*([A-Za-z_]\w*)", failure_reason or "")
+        if pair_match:
+            va, vb = pair_match.group(1), pair_match.group(2)
+            targeted = re.sub(
+                rf"\b{re.escape(va)}\s*==\s*(\d+)\s*\*\s*{re.escape(vb)}\b",
+                rf"{vb} == \1 * {va}",
+                base_clean,
+            )
+            targeted = re.sub(
+                rf"\b{re.escape(vb)}\s*==\s*(\d+)\s*\*\s*{re.escape(va)}\b",
+                rf"{va} == \1 * {vb}",
+                targeted,
+            )
+            _add("Node_5_Targeted_Polarity_Backtrack", targeted)
 
         return branches
 
-    def solve_with_dag_backtracking(self, prompt: str, initial_dsl: str) -> Dict:
-        # Root Node (Depth 0): Evaluate initial neural proposal
-        res0 = self.verifier.verify(prompt, initial_dsl)
-        expected_total = max(int(n) for n in re.findall(r"\b\d+\b", prompt))
-        if res0["status"] == "VERIFIED_SOUND_AND_UNIQUE" and sum(res0["solution"].values()) == expected_total:
-            return {"status": "VERIFIED", "solution": res0["solution"], "dsl": initial_dsl, "depth": 0, "node": "Root_Greedy"}
+    def _verify_candidate(self, prompt: str, cand_dsl: str) -> Dict:
+        res = self.verifier.verify(prompt, cand_dsl)
+        if res.get("status") != "VERIFIED_SOUND_AND_UNIQUE":
+            return res
+        # Second-line Constitutional AST + safety bounds audit (no eval)
+        gate_res = self.gatekeeper.verify_and_solve(cand_dsl, require_unique=True)
+        if gate_res.get("status") != "VERIFIED_UNIQUE_SAFE":
+            return {
+                "status": gate_res.get("status", "REJECTED_GATEKEEPER"),
+                "reason": gate_res.get("reason", "Constitutional gatekeeper rejected candidate"),
+                "solution": None,
+            }
+        return res
 
-        # Depth 1+: Expand Graph-of-Thoughts Backtracking Nodes
+    def solve_with_dag_backtracking(
+        self,
+        prompt: str,
+        initial_dsl: str,
+        feedback_fn: Optional[Callable[[str, str], str]] = None,
+    ) -> Dict:
+        # Root Node (Depth 0): Evaluate initial neural proposal
+        res0 = self._verify_candidate(prompt, initial_dsl)
+        if res0["status"] == "VERIFIED_SOUND_AND_UNIQUE":
+            return {
+                "status": "VERIFIED",
+                "solution": res0["solution"],
+                "dsl": initial_dsl,
+                "depth": 0,
+                "node": "Root_Greedy",
+            }
+
+        # Depth 1: Expand Graph-of-Thoughts Symbolic Backtracking Nodes
         candidates = self.generate_backtracking_branches(prompt, initial_dsl, res0.get("reason", ""))
         for node_name, cand_dsl in candidates:
-            res_c = self.verifier.verify(prompt, cand_dsl)
-            if res_c["status"] == "VERIFIED_SOUND_AND_UNIQUE" and sum(res_c["solution"].values()) == expected_total:
-                return {"status": "VERIFIED", "solution": res_c["solution"], "dsl": cand_dsl, "depth": 1, "node": node_name}
+            res_c = self._verify_candidate(prompt, cand_dsl)
+            if res_c["status"] == "VERIFIED_SOUND_AND_UNIQUE":
+                return {
+                    "status": "VERIFIED",
+                    "solution": res_c["solution"],
+                    "dsl": cand_dsl,
+                    "depth": 1,
+                    "node": node_name,
+                }
 
-        return {"status": "ABSTAINED", "solution": None, "dsl": initial_dsl, "depth": 1, "node": "All_Branches_Exhausted"}
+        # Depth 2 (Optional): Neural Regeneration Guided by Z3 Counterexample Feedback
+        if feedback_fn is not None:
+            fb_dsl = feedback_fn(prompt, res0.get("reason", "Verification failed"))
+            res_fb = self._verify_candidate(prompt, fb_dsl)
+            if res_fb["status"] == "VERIFIED_SOUND_AND_UNIQUE":
+                return {
+                    "status": "VERIFIED",
+                    "solution": res_fb["solution"],
+                    "dsl": fb_dsl,
+                    "depth": 2,
+                    "node": "Node_6_Z3_Feedback_Regen",
+                }
+            for node_name, cand_dsl in self.generate_backtracking_branches(
+                prompt, fb_dsl, res_fb.get("reason", "")
+            ):
+                res_c2 = self._verify_candidate(prompt, cand_dsl)
+                if res_c2["status"] == "VERIFIED_SOUND_AND_UNIQUE":
+                    return {
+                        "status": "VERIFIED",
+                        "solution": res_c2["solution"],
+                        "dsl": cand_dsl,
+                        "depth": 2,
+                        "node": f"Depth2_{node_name}",
+                    }
+
+        return {
+            "status": "ABSTAINED",
+            "solution": None,
+            "dsl": initial_dsl,
+            "depth": 1,
+            "node": "All_Branches_Exhausted",
+            "reason": res0.get("reason", ""),
+        }
 
 
 # ==============================================================================
 # METHOD D: SELF-IMPROVING EXPERIENCE REPLAY LOGGING (FOR SLEEP CONSOLIDATION)
 # ==============================================================================
 def log_verified_breakthrough_to_sqlite(prompt: str, verified_dsl: str, solution: Dict[str, int]):
+    if not DB_PATH.exists():
+        return
     with sqlite3.connect(DB_PATH) as conn:
-        cols = [r[1] for r in conn.execute("PRAGMA table_info(verified_dsl_replay)").fetchall() if r[1] not in ("id", "created_at", "timestamp")]
+        cols = [
+            r[1]
+            for r in conn.execute("PRAGMA table_info(verified_dsl_replay)").fetchall()
+            if r[1] not in ("id", "created_at", "timestamp")
+        ]
         if len(cols) >= 3:
             col_str = ", ".join(cols[:3])
             conn.execute(
@@ -179,7 +333,6 @@ def run_complete_nova3_blueprint_eval():
     problems = build_n60_ood_benchmark()
     N = len(problems)
 
-    # Track accuracy across the progressive Nova 3.0 Blueprint methods on the same N=60 OOD set
     mA_correct, mA_wrong = 0, 0
     mB_correct, mB_wrong = 0, 0
     mC_correct, mC_wrong = 0, 0
@@ -197,10 +350,13 @@ def run_complete_nova3_blueprint_eval():
         # 1. Method A Alone (Standard Greedy LoRA + Z3 Gate)
         with torch.no_grad():
             out_ids = model.generate(
-                **inp, max_new_tokens=64, do_sample=False,
-                eos_token_id=tokenizer.eos_token_id, pad_token_id=tokenizer.eos_token_id
+                **inp,
+                max_new_tokens=64,
+                do_sample=False,
+                eos_token_id=tokenizer.eos_token_id,
+                pad_token_id=tokenizer.eos_token_id,
             )
-        dsl_greedy = tokenizer.decode(out_ids[0, inp.input_ids.shape[1]:], skip_special_tokens=True).strip()
+        dsl_greedy = tokenizer.decode(out_ids[0, inp.input_ids.shape[1] :], skip_special_tokens=True).strip()
         res_a = verifier.verify(prompt, dsl_greedy)
         if res_a["status"] == "VERIFIED_SOUND_AND_UNIQUE":
             if res_a["solution"] == gt:
@@ -217,14 +373,13 @@ def run_complete_nova3_blueprint_eval():
             else:
                 mB_wrong += 1
 
-        # 3. Method A + Method C (Graph-of-Thoughts DAG Backtracking on Z3 Failure)
+        # 3. Method A + Method C (Graph-of-Thoughts DAG Backtracking on Z3 Failure, No Prompt-Total Peeking)
         res_c = got_engine.solve_with_dag_backtracking(prompt, dsl_greedy)
         if res_c["status"] == "VERIFIED":
             if res_c["solution"] == gt:
                 mC_correct += 1
                 if res_c["depth"] > 0:
                     backtrack_wins_by_node[res_c["node"]] += 1
-                    # Method D: Save autonomous backtrack breakthrough into SQLite Experience Replay!
                     log_verified_breakthrough_to_sqlite(prompt, res_c["dsl"], res_c["solution"])
                     newly_consolidated += 1
             else:
@@ -245,7 +400,7 @@ def run_complete_nova3_blueprint_eval():
         )
 
     print("-" * 98)
-    print(f"  🌲 [Method C: Graph-of-Thoughts Backtracking Recovery Breakdown]:")
+    print("  🌲 [Method C: Graph-of-Thoughts Backtracking Recovery Breakdown]:")
     for node_name, cnt in backtrack_wins_by_node.items():
         print(f"     • {node_name:42s}: Recovered +{cnt} failed problems autonomously!")
     print(f"  💾 [Method D: Evolutionary Experience Replay]: Logged {newly_consolidated} new verified trajectories to SQLite!")

@@ -1,0 +1,139 @@
+import unittest
+from unittest.mock import patch
+
+import torch
+
+import nova_dsl_pipeline as ndp
+from nova_autonomous_evolution import Z3GraphOfThoughtsEngine
+from nova_gatekeeper import ConstitutionalZ3Gatekeeper
+from nova_micro_llm import (
+    MicroNovaConfig,
+    MicroNovaLLM,
+    MicroTokenizer,
+    solve_micro_dsl_with_z3,
+    verify_kv_cache_parity,
+)
+
+
+class ConstitutionalGatekeeperTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.gate = ConstitutionalZ3Gatekeeper(max_resource_cap=500, min_var_bound=1)
+
+    def test_valid_unique_plan_passes(self) -> None:
+        res = self.gate.verify_and_solve("VARS: A, B, C | A + B + C == 90; A == 2 * B; C == B + 10")
+        self.assertEqual(res["status"], "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(res["solution"], {"A": 40, "B": 20, "C": 30})
+
+    def test_ast_injection_blocked_without_eval(self) -> None:
+        res = self.gate.verify_and_solve("VARS: X, Y | __import__('os').system('sh'); X + Y == 20")
+        self.assertEqual(res["status"], "REJECTED_AST_SECURITY")
+        self.assertIsNone(res["solution"])
+
+    def test_safety_axiom_blocks_overflow(self) -> None:
+        res = self.gate.verify_and_solve("VARS: X, Y | X + Y == 1200; X == 2 * Y")
+        self.assertEqual(res["status"], "BLOCKED_SAFETY_AXIOM")
+        self.assertIsNone(res["solution"])
+
+    def test_underconstrained_loophole_flagged(self) -> None:
+        res = self.gate.verify_and_solve("VARS: X, Y, Z | X + Y + Z == 60; X == 2 * Y")
+        self.assertEqual(res["status"], "FLAGGED_AMBIGUOUS_LOOPHOLE")
+        self.assertIsNotNone(res["alternate_solution"])
+
+
+class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.got = Z3GraphOfThoughtsEngine()
+
+    def test_recovers_multiplier_inversion_without_prompt_total_heuristic(self) -> None:
+        # Non-grand-total problem with distractor number 999 > any variable sum
+        prompt = (
+            "In rack 999, three positive nodes A, B, and C (A > 0, B > 0, C > 0): "
+            "B handles one-third as many requests as A, while B handles 18 fewer requests than C. "
+            "Altogether they handle 108 requests. Determine A, B, and C."
+        )
+        # Model inverted A and B: wrote B == 3 * A instead of A == 3 * B -> UNSAT
+        bad_dsl = "VARS: A, B, C\nCONSTRAINTS: A > 0; B > 0; C > 0; A + B + C == 108; B == 3 * A; C == B + 18"
+        res = self.got.solve_with_dag_backtracking(prompt, bad_dsl)
+        self.assertEqual(res["status"], "VERIFIED")
+        self.assertEqual(res["solution"], {"A": 54, "B": 18, "C": 36})
+        self.assertGreater(res["depth"], 0)
+
+    def test_recovers_non_grand_total_pairwise_system(self) -> None:
+        prompt = (
+            "Consider three positive integers X, Y, and Z (X > 0, Y > 0, Z > 0). "
+            "The sum of X and Y is 30 (X + Y == 30), Y is 6 greater than X (Y - X == 6), "
+            "and Z is twice X (Z == 2 * X). Find X, Y, and Z."
+        )
+        # Inverted multiplier Z == 2 * X written as X == 2 * Z -> UNSAT/polarity mismatch
+        bad_dsl = "VARS: X, Y, Z\nCONSTRAINTS: X > 0; Y > 0; Z > 0; X + Y == 30; Y - X == 6; X == 2 * Z"
+        res = self.got.solve_with_dag_backtracking(prompt, bad_dsl)
+        self.assertEqual(res["status"], "VERIFIED")
+        self.assertEqual(res["solution"], {"X": 12, "Y": 18, "Z": 24})
+
+    def test_recovers_bitshift_syntax_corruption(self) -> None:
+        prompt = "Two positive pools X and Y hold 60 GB combined. Pool X holds twice as much as Pool Y. Find X and Y."
+        bad_dsl = "VARS: X, Y\nCONSTRAINTS: X >> 0; Y > 0; X + Y == 60; X == 2 * Y"
+        res = self.got.solve_with_dag_backtracking(prompt, bad_dsl)
+        self.assertEqual(res["status"], "VERIFIED")
+        self.assertEqual(res["solution"], {"X": 40, "Y": 20})
+
+
+class UnifiedPipelineEscalationTests(unittest.TestCase):
+    def test_method_c_and_d_escalation_in_pipeline(self) -> None:
+        prompt = "Two positive pools X and Y hold 60 GB combined. Pool X holds twice as much as Pool Y. Find X and Y."
+        with patch.object(
+            ndp.nova_main,
+            "solve_with_live_model",
+            return_value={
+                "accepted": False,
+                "attempts_used": 1,
+                "unresolved_feedback": "UNSAT",
+                "history": [{"raw_dsl": "VARS: X, Y\nCONSTRAINTS: X > 0; Y > 0; X + Y == 999"}],
+                "result": {"status": "UNSAT", "normalized_dsl": "VARS: X, Y\nCONSTRAINTS: X > 0; Y > 0; X + Y == 999"},
+            },
+        ):
+            out = ndp.run_nova_dsl_pipeline(
+                prompt,
+                runner=object(),
+                use_got_backtrack=True,
+                teacher_generate_fn=lambda p: "VARS: X, Y\nCONSTRAINTS: X > 0; Y > 0; X + Y == 60; X == 2 * Y",
+                gatekeeper=ConstitutionalZ3Gatekeeper(max_resource_cap=1000, min_var_bound=1),
+            )
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["model"], {"X": 40, "Y": 20})
+        self.assertTrue(out["repaired"])
+        self.assertIn("Method_D_Teacher+GoT", out["method_used"])
+
+
+class MicroNovaLLMTests(unittest.TestCase):
+    def test_tokenizer_digit_split_and_ast_z3_solver(self) -> None:
+        tok = MicroTokenizer()
+        tok.build_vocab(["In rack 38, Pool X is twice Pool Y, sum 72 -> VARS: X, Y | X + Y == 72; X == 2 * Y\n"])
+        ids = tok.encode("In rack 38, Pool X is twice Pool Y, sum 72 -> ")
+        decoded = tok.decode(ids)
+        self.assertIn("72", decoded)
+        self.assertNotIn("<unk>", decoded)
+
+        sol = solve_micro_dsl_with_z3("VARS: X, Y | X + Y == 72; X == 2 * Y")
+        self.assertEqual(sol, {"X": 48, "Y": 24})
+        self.assertIsNone(solve_micro_dsl_with_z3("VARS: X | __import__('os').system('id') == 0"))
+
+    def test_2hop_kv_cache_parity_is_exact(self) -> None:
+        torch.manual_seed(7)
+        tok = MicroTokenizer()
+        sample = "In rack 38, Pool X is twice Pool Y, sum 72 -> VARS: X, Y | X + Y == 72"
+        tok.build_vocab([sample])
+        cfg = MicroNovaConfig(vocab_size=64, dim=64, n_layers=2, n_heads=4, n_kv_heads=2, intermediate_size=128)
+        model = MicroNovaLLM(cfg, tokenizer=tok)
+        max_diff = verify_kv_cache_parity(model, tok.encode(sample))
+        self.assertLess(max_diff, 1e-4)
+
+        # Also verify multi-step cached vs uncached generate() matches token-for-token
+        prompt_ids = tok.encode("In rack 38, Pool X is twice Pool Y, sum 72 -> ")
+        out_cached = model.generate(prompt_ids, max_new_tokens=10, use_cache=True)
+        out_uncached = model.generate(prompt_ids, max_new_tokens=10, use_cache=False)
+        self.assertEqual(out_cached, out_uncached)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

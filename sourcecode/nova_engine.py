@@ -13,6 +13,7 @@ from nova_foundation import (
     OLLAMA_GENERATE_URL,
     TraceBus,
 )
+from nova_gatekeeper import ConstitutionalZ3Gatekeeper
 
 DATASET_PATH = DATA_DIR / "nova_sft_dataset.jsonl"
 
@@ -24,9 +25,14 @@ class NovaEngine:
               -> AST Interceptor -> Z3 Deterministic Theorem Prover -> SFT Dataset Logger
     """
 
-    def __init__(self):
+    def __init__(self, max_resource_limit: int = 10000):
         self.bus = TraceBus()
         self.mem = BiLevelMemory()
+        self.gatekeeper = ConstitutionalZ3Gatekeeper(max_resource_cap=max_resource_limit, min_var_bound=1)
+
+    def verify_dsl_constitutionally(self, dsl_str: str, custom_max_cap: int | None = None) -> dict:
+        """Verifies a candidate VARS/CONSTRAINTS DSL through AST whitelisting + immutable safety bounds."""
+        return self.gatekeeper.verify_and_solve(dsl_str, custom_max_cap=custom_max_cap, require_unique=True)
 
     def _call_ollama(self, model: str, prompt: str, json_mode: bool = False) -> tuple[str, float]:
         t0 = time.time()
@@ -104,6 +110,18 @@ class NovaEngine:
             self.bus.log_event(
                 run_id, f"Z3_COMPILE_ATTEMPT_{attempt}", "nova-core:v3", {"output": raw_out}, latency_ms=lat
             )
+
+            # Fast-path: if model emitted formal VARS/CONSTRAINTS DSL, verify via ConstitutionalZ3Gatekeeper (zero subprocess execution)
+            if "VARS:" in raw_out and ("CONSTRAINTS:" in raw_out or "|" in raw_out):
+                gk_res = self.verify_dsl_constitutionally(raw_out)
+                if gk_res.get("status") == "VERIFIED_UNIQUE_SAFE":
+                    sol = gk_res["solution"]
+                    self.bus.log_event(
+                        run_id, "CONSTITUTIONAL_Z3_GATE", "z3-ast-whitelist", {"result": sol}, status="SAT_VERIFIED"
+                    )
+                    return f"[CONSTITUTIONAL Z3 VERIFIED (Attempt {attempt})]\n{json.dumps(sol)}\n\n[Compiled DSL]:\n{raw_out}"
+                feedback = f"CONSTITUTIONAL GATEKEEPER REJECTED ({gk_res.get('status')}): {gk_res.get('reason')}"
+                continue
 
             code = self._extract_code(raw_out)
             if not code:

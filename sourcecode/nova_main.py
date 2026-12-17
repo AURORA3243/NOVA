@@ -25,11 +25,17 @@ except ImportError:
     HAS_Z3_VERIFIER = False
 
 SOURCE_DIR = Path("/home/abhiram/NOVA-3/sourcecode").resolve()
+DB_PATH = SOURCE_DIR / "nova_knowledge.db"
 WEIGHTS_DIR = Path("/home/abhiram/NOVA-3/weights")
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
-DSL_ADAPTER_DIR = WEIGHTS_DIR / "lora_adapters" / "nova_dsl_lora_v1"
+_DSL_CANDIDATES = [
+    WEIGHTS_DIR / "lora_adapters" / "nova_dsl_lora_v3_diversified",
+    WEIGHTS_DIR / "lora_adapters" / "nova_dsl_lora_v2_ood",
+    WEIGHTS_DIR / "lora_adapters" / "nova_dsl_lora_v1",
+]
+DSL_ADAPTER_DIR = next((p for p in _DSL_CANDIDATES if p.exists()), _DSL_CANDIDATES[-1])
 STATE_ADAPTER_DIR = WEIGHTS_DIR / "lora_adapters" / "nova_state_lora_v1"
-ROUTER_CACHE_PATH = WEIGHTS_DIR / "router_vectors_l20_v2.pt"
+ROUTER_CACHE_PATH = WEIGHTS_DIR / "router_vectors_l20_v3_meanpool.pt"
 TRACE_LOG_PATH = Path("/home/abhiram/NOVA-3/NOVA-datacodes/crew_trace.jsonl")
 
 
@@ -88,9 +94,13 @@ class LaptopSensorium:
 
 
 class BiLevelMemory:
-    def __init__(self, db_path="nova_knowledge.db"):
+    def __init__(self, db_path: Path = DB_PATH):
         self.conn = sqlite3.connect(db_path)
         self.conn.execute("CREATE TABLE IF NOT EXISTS personal_facts (fact_key TEXT PRIMARY KEY, fact_value TEXT, updated_at REAL)")
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS verified_dsl_replay ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, prompt TEXT UNIQUE, dsl_target TEXT, solution_json TEXT, timestamp REAL)"
+        )
         self.conn.commit()
 
     def remember_fact(self, key, value):
@@ -139,8 +149,8 @@ class DeconedNeuralVectorRouter:
     ANCHORS = {
         "SENSORIUM": ["what is my cpu load", "how much ram is free", "check disk space", "system specs"],
         "WEB_SEARCH": [
-            "search the web for", "what is the difference between", "who won the", "find out online", 
-            "what is the largest planet", "how much RAM does GTA 6 need", "who won the nobel prize",
+            "search the web for", "what is the difference between", "who won the", "find out online",
+            "what is the largest planet", "system requirements for a video game on PC", "who won the nobel prize",
             "summarize the plot of the novel", "cite three peer-reviewed papers with authors and years",
             "what is the population of the city of", "why did isaac newton invent",
             "how many moons does earth have and what are their names", "which country is bigger",
@@ -162,8 +172,12 @@ class DeconedNeuralVectorRouter:
     def get_raw_last_token_vec(self, text):
         inputs = self.tokenizer(text, return_tensors="pt").to(self.device)
         base = getattr(self.model, "base_model", self.model)
-        outputs = base.model(**inputs, output_hidden_states=True)
-        return outputs.hidden_states[self.layer_idx][0, -1, :]
+        if hasattr(self.model, "disable_adapter"):
+            with self.model.disable_adapter():
+                outputs = base.model(**inputs, output_hidden_states=True)
+        else:
+            outputs = base.model(**inputs, output_hidden_states=True)
+        return outputs.hidden_states[self.layer_idx].mean(dim=1)[0].float()
 
     def calibrate(self):
         t0 = time.perf_counter()
@@ -245,18 +259,28 @@ class NovaMainSystem:
             f.write(json.dumps(entry) + "\n")
         return entry["run_id"]
 
+    def classify_intent_hybrid(self, user_input: str):
+        low = user_input.lower().strip()
+        if low.startswith(("remember that ", "remember ", "save fact ", "learn fact:")):
+            return "MEMORY_WRITE", 1.0
+        if len(re.findall(r"\b\d+\b", low)) >= 2 and any(
+            m in low for m in ("find ", "determine ", "solve", "altogether", "combined", "twice", "more than", "fewer", "sum of")
+        ):
+            return "Z3_MATH", 1.0
+        if any(w in low for w in ("my laptop", "this laptop", "my machine", "running out of free ram", "disk space", "cpu load")):
+            return "SENSORIUM_STATUS", 1.0
+        intent, conf = self.router.classify(user_input)
+        if intent == "SENSORIUM":
+            return "SENSORIUM_STATUS", conf
+        if intent == "WEB_SEARCH":
+            return "WEB_KNOWLEDGE", conf
+        return intent, conf
+
     def run_query(self, user_input: str):
         t0 = time.perf_counter()
-        low = user_input.lower().strip()
-        
-        if low.startswith(("remember that ", "remember ", "save fact ", "learn fact:")):
-            intent, confidence = "MEMORY_WRITE", 1.0
-        elif len(re.findall(r"\b\d+\b", low)) >= 2 and any(m in low for m in ("find ", "determine ", "solve", "altogether", "combined", "twice", "more than", "sum of")):
-            intent, confidence = "Z3_MATH", 1.0
-        else:
-            intent, confidence = self.router.classify(user_input)
-            
-        if intent == "SENSORIUM":
+        intent, confidence = self.classify_intent_hybrid(user_input)
+
+        if intent == "SENSORIUM_STATUS":
             tel = self.sensorium.get_telemetry()
             facts = self.ledger.get_all_facts()
             dt = time.perf_counter() - t0
@@ -265,71 +289,113 @@ class NovaMainSystem:
             print(f"  • Owner / OS : {facts.get('owner', 'Abhiram')} | {facts.get('os', 'Arch Linux')}")
             print(f"  • Live RAM   : {tel['ram_avail_mb']:.0f} MB free / {tel['ram_total_mb']:.0f} MB total")
             print(f"  • CPU / Disk : 1m Load = {tel['cpu_load_1m']} | Free Disk = {tel['disk_free_gb']} GB")
-            return
-            
+            return f"RAM free: {tel['ram_avail_mb']:.0f} / {tel['ram_total_mb']:.0f} MB | Load: {tel['cpu_load_1m']}"
+
         elif intent == "MEMORY_WRITE":
+            low = user_input.lower().strip()
             clean_query = low.replace("remember that ", "").replace("remember ", "").replace("learn fact:", "").strip()
             if "=" in clean_query or " is " in clean_query:
                 sep = "=" if "=" in clean_query else " is "
                 k, v = clean_query.split(sep, 1)
                 self.ledger.remember_fact(k.strip(), v.strip())
                 dt = time.perf_counter() - t0
-                print(f"  💾 [NOVA-3 LEDGER | {dt*1000:.2f}ms] Saved to SQLite: {k.strip()} = {v.strip()}")
-            else:
-                print("  [LEDGER ERROR] Format must be 'remember key = value'")
-            return
-            
-        elif intent == "WEB_SEARCH":
+                msg = f"Saved to SQLite: {k.strip()} = {v.strip()}"
+                print(f"  💾 [NOVA-3 LEDGER | {dt*1000:.2f}ms] {msg}")
+                return msg
+            print("  [LEDGER ERROR] Format must be 'remember key = value'")
+            return "[LEDGER ERROR] Format must be 'remember key = value'"
+
+        elif intent == "WEB_KNOWLEDGE":
             clean_q = re.sub(r"^(/search|search|ddg|look up)\s+", "", user_input.strip(), flags=re.I)
-            ans, urls = self.web_vault.search(clean_q)
+            if self.episodic_buffer and (
+                len(clean_q.split()) <= 8
+                or any(p in clean_q.lower() for p in ("which one", "between them", "what about"))
+            ):
+                last_q = self.episodic_buffer[-1][0]
+                kws = [w for w in re.findall(r"\b[A-Za-z0-9_+#.]+\b", last_q) if len(w) > 3][:4]
+                if kws:
+                    clean_q = f"{' '.join(kws)} {clean_q}".strip()
+            ans, _ = self.web_vault.search(clean_q)
             if ans:
                 print(ans)
                 self.episodic_buffer.append((user_input, ans))
-                return
-            else:
-                print("  ⚠️ [WEB FALLBACK] Could not reach DuckDuckGo; answering from base model...")
-                # Fall through to chat
-                
+                return ans
+            print("  ⚠️ [WEB FALLBACK] Could not reach DuckDuckGo; answering from base model...")
+
         elif intent == "Z3_MATH":
             clean_q = user_input[len("/solve "):].strip() if user_input.lower().startswith("/solve ") else user_input
-            print(f"  🧠 [NOVA-3 LORA 'dsl_compiler'] Compiling Math to DSL...")
+            print("  🧠 [NOVA-3 LORA 'dsl_compiler'] Compiling Math to DSL...")
             t_sw = time.perf_counter()
             if hasattr(self.model, "set_adapter") and "dsl_compiler" in self.model.peft_config:
                 self.model.set_adapter("dsl_compiler")
-                
-            messages = [{"role": "system", "content": "You are a mathematical constraint translator. Translate the word problem into exactly two lines: VARS: and CONSTRAINTS:"}, {"role": "user", "content": clean_q}]
+
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a mathematical constraint translator. Do NOT write Python code or explanations.\n"
+                        "Translate the English word problem into exactly two lines (stop immediately after the second line):\n"
+                        "VARS: <comma-separated variable names>\n"
+                        "CONSTRAINTS: <semicolon-separated equations/inequalities>\n\n"
+                        "Example:\n"
+                        "VARS: M, K\n"
+                        "CONSTRAINTS: M > 0; K > 0; M + K == 50; M == 4 * K"
+                    ),
+                },
+                {"role": "user", "content": clean_q},
+            ]
             text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
             inputs = self.tokenizer(text, return_tensors="pt").to(self.device)
             with torch.no_grad():
-                out_ids = self.model.generate(**inputs, max_new_tokens=96, do_sample=False)
-            dsl_str = self.tokenizer.decode(out_ids[0, inputs.input_ids.shape[1]:], skip_special_tokens=True).strip()
-            
+                out_ids = self.model.generate(
+                    **inputs,
+                    max_new_tokens=96,
+                    do_sample=False,
+                    eos_token_id=self.tokenizer.eos_token_id,
+                    pad_token_id=self.tokenizer.eos_token_id,
+                )
+            dsl_str = self.tokenizer.decode(out_ids[0, inputs.input_ids.shape[1] :], skip_special_tokens=True).strip()
             dt = time.perf_counter() - t_sw
-            print(f"  ┌─── [CONSTITUTIONAL Z3 GATEKEEPER | {dt:.2f}s] ───")
-            print(f"  │ • Proposed DSL:\n  │   {dsl_str.replace(chr(10), '  |  ')}")
-            if HAS_Z3_VERIFIER:
-                print(f"  │ • Gate Status : Routed for Symbolic Verification.")
-            else:
-                print(f"  │ • Gate Status : Pending (Requires DomainScopedZ3Verifier execution)")
-            print(f"  └──────────────────────────────────────────────────────────────")
-            self.episodic_buffer.append((user_input, "Math constraint compiled via DSL adapter."))
-            return
+
+            # Method A (DomainScopedZ3Verifier + ConstitutionalZ3Gatekeeper) + Method C (GoT DAG Backtracking)
+            from nova_autonomous_evolution import Z3GraphOfThoughtsEngine, log_verified_breakthrough_to_sqlite
+            got = Z3GraphOfThoughtsEngine()
+            got_res = got.solve_with_dag_backtracking(clean_q, dsl_str)
+            sol = got_res.get("solution")
+            verified_dsl = got_res.get("dsl", dsl_str)
+            gate_status = "VERIFIED_SOUND_AND_UNIQUE" if got_res.get("status") == "VERIFIED" else got_res.get("status", "UNVERIFIED")
+            if sol is not None:
+                log_verified_breakthrough_to_sqlite(clean_q, verified_dsl, sol)
+
+            print(f"  ┌─── [CONSTITUTIONAL Z3 GATEKEEPER | {dt:.2f}s | {got_res.get('node')}] ───")
+            print(f"  │ • Proposed DSL: {verified_dsl.replace(chr(10), ' | ')}")
+            print(f"  │ • Gate Status : [{gate_status}]")
+            print(f"  │ • Z3 Solution : {sol}")
+            print("  └──────────────────────────────────────────────────────────────")
+            self.episodic_buffer.append((user_input, f"Z3 {gate_status}: {sol}"))
+            return {
+                "status": gate_status,
+                "dsl": verified_dsl,
+                "solution": sol,
+                "node": got_res.get("node"),
+                "depth": got_res.get("depth"),
+            }
 
         # Handle Chat Fallback
         facts = self.ledger.get_all_facts()
         tel = self.sensorium.get_telemetry()
         sys_msg = "You are NOVA-3, an offline AI on Abhiram's Arch Linux rig. Use context accurately."
         ctx = f"[LIVE LAPTOP SENSORIUM]: {tel}\n[PERSONAL LEDGER]: {json.dumps(facts)}\n\nUser: {user_input}"
-        
+
         messages = [{"role": "system", "content": sys_msg}]
         for u_turn, a_turn in list(self.episodic_buffer)[-3:]:
             messages.append({"role": "user", "content": u_turn})
             messages.append({"role": "assistant", "content": a_turn[:400]})
         messages.append({"role": "user", "content": ctx})
-        
+
         text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         inputs = self.tokenizer(text, return_tensors="pt").to(self.device)
-        
+
         t_sw = time.perf_counter()
         if hasattr(self.model, "set_adapter") and "state_synthesizer" in self.model.peft_config:
             self.model.set_adapter("state_synthesizer")
@@ -339,13 +405,14 @@ class NovaMainSystem:
                 out_ids = self.model.generate(**inputs, max_new_tokens=150, do_sample=False)
         else:
             out_ids = self.model.generate(**inputs, max_new_tokens=150, do_sample=False)
-            
+
         disable_ms = round((time.perf_counter() - t_sw) * 1000.0, 4)
-        gen = out_ids[0, inputs.input_ids.shape[1]:]
+        gen = out_ids[0, inputs.input_ids.shape[1] :]
         ans = self.tokenizer.decode(gen, skip_special_tokens=True).strip()
         dt = time.perf_counter() - t0
         print(f"  💬 [NOVA-3 CHAT | LoRA Swap: {disable_ms}ms | Total: {dt:.2f}s]\n  {ans}")
         self.episodic_buffer.append((user_input, ans))
+        return ans
 
     def interactive_loop(self):
         print("\n" + "=" * 94)

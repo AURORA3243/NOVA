@@ -13,6 +13,8 @@ from typing import Any, Callable, Dict, List, Optional
 from nova_dsl_pipeline import get_shared_runner, run_nova_dsl_pipeline
 
 BASE_DIR = Path("/home/abhiram/NOVA-3/sourcecode")
+SOURCE_DIR = BASE_DIR.resolve()
+DB_PATH = SOURCE_DIR / "nova_knowledge.db"
 MEMORY_PATH = BASE_DIR / "nova_agent_memory.json"
 WORKSPACE_DIR = BASE_DIR / "agent_workspace"
 MAX_FILE_BYTES = 262_144  # 256 KB
@@ -20,6 +22,35 @@ MAX_OUTPUT_CHARS = 16_000
 MAX_TIMEOUT_SEC = 15
 MAX_MEM_BYTES = 256 * 1024 * 1024  # 256 MB
 MAX_CPU_SEC = 5
+
+
+class SandboxedSensorium:
+    """Read-only Linux /proc hardware telemetry reader."""
+
+    @staticmethod
+    def read_telemetry() -> Dict[str, Any]:
+        mem_total_mb = 0
+        mem_avail_mb = 0
+        load_1m = "0.0"
+        disk_free_gb = 0.0
+        try:
+            with open("/proc/meminfo", "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("MemTotal:"):
+                        mem_total_mb = int(line.split()[1]) // 1024
+                    elif line.startswith("MemAvailable:"):
+                        mem_avail_mb = int(line.split()[1]) // 1024
+            with open("/proc/loadavg", "r", encoding="utf-8") as f:
+                load_1m = f.read().split()[0]
+            disk_free_gb = round(shutil.disk_usage("/").free / (1024 ** 3), 2)
+        except Exception:
+            pass
+        return {
+            "ram_avail_mb": mem_avail_mb,
+            "ram_total_mb": mem_total_mb,
+            "cpu_load_1m": load_1m,
+            "disk_free_gb": disk_free_gb,
+        }
 
 
 def is_explicit_user_confirmation(raw_user_input: Optional[str]) -> bool:
@@ -333,12 +364,23 @@ class NovaPersonalAgent:
             "--dev", "/dev",
             "--proc", "/proc",
             "--tmpfs", "/tmp",
+            "--tmpfs", "/home",
+        ]
+        # If the Python interpreter/venv lives under /home, expose only that venv read-only.
+        exe_abs = os.path.abspath(sys.executable)
+        prefix_abs = os.path.abspath(sys.prefix)
+        if (exe_abs.startswith("/home/") or prefix_abs.startswith("/home/")) and os.path.isdir(prefix_abs):
+            cmd.extend(["--ro-bind", prefix_abs, prefix_abs])
+
+        cmd.extend([
             "--bind", ws_real, ws_real,
             "--chdir", ws_real,
             "--unshare-net",
+            "--unshare-pid",
+            "--new-session",
             "--die-with-parent",
             sys.executable, "-I", "-c", code,
-        ]
+        ])
 
         try:
             proc = subprocess.run(

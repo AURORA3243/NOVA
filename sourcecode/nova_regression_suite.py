@@ -6,7 +6,11 @@ from nova_main import NovaMainSystem, DB_PATH
 def run_regression_gate():
     # Clean polluted Chrome 150 row from earlier test
     with sqlite3.connect(DB_PATH) as conn:
-        conn.execute("DELETE FROM web_knowledge_cache WHERE original_query LIKE '%which one starts faster%' OR norm_query LIKE '%which one starts faster%'")
+        web_cols = {r[1] for r in conn.execute("PRAGMA table_info(web_knowledge_cache)").fetchall()}
+        if "original_query" in web_cols:
+            conn.execute("DELETE FROM web_knowledge_cache WHERE original_query LIKE '%which one starts faster%' OR norm_query LIKE '%which one starts faster%'")
+        elif "query" in web_cols:
+            conn.execute("DELETE FROM web_knowledge_cache WHERE query LIKE '%which one starts faster%'")
         conn.execute("DELETE FROM verified_dsl_replay WHERE prompt LIKE '%Three positive accounts X, Y, and Z%'")
         conn.commit()
 

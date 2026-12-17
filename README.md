@@ -1,1 +1,135 @@
-# NOVA
+# NOVA-3: Neuro-Symbolic Verification, Personal Agent & Mechanistic Interpretability
+
+**Platform:** Arch Linux | AMD Ryzen 7 (16 threads) | 16 GB DDR5 | NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
+**Stack:** Python 3.14, PyTorch (CUDA `float16`/`bfloat16`), HuggingFace `transformers` & `peft` (LoRA), Microsoft Z3 (`z3-solver`), Bubblewrap (`bwrap`), SQLite3
+
+NOVA-3 is a local neuro-symbolic reasoning engine, hardened personal-agent stack, and mechanistic interpretability testbed built around `Qwen2.5-0.5B-Instruct`, `Qwen2.5-1.5B-Instruct`, and a from-scratch 4-layer Transformer (`MicroNovaLLM`). Instead of asking a small language model to guess arithmetic or multi-variable constraints end to end, NOVA-3 separates natural-language translation from formal checking: an LLM compiles word problems into a structured `VARS:` / `CONSTRAINTS:` DSL, and deterministic **Microsoft Z3** verifiers check AST safety, positivity/domain bounds, satisfiability (`sat`), and solution uniqueness (`Or([v != sol[v]])`).
+
+> **Verification Scope:** NOVA-3 is **verification-gated on the math path**—Z3 guarantees internal algebraic consistency, safety-axiom compliance, and uniqueness of the compiled constraints, while the natural-language-to-DSL translation step remains an empirical neural boundary. Parsed equations are displayed alongside answers, repaired outputs (`attempts > 1`) are tagged `[repaired]`, and file/script side-effects require explicit raw-user confirmation.
+
+---
+
+## Architecture & Methods
+
+### Pillar 0: Split-VRAM Inference, Multi-LoRA & Bi-Level Memory
+- **Split-VRAM 1.5B Engine ([`nova_gpu_brain.py`](sourcecode/nova_gpu_brain.py), [`nova_custom_core.py`](sourcecode/nova_custom_core.py)):** Keeps `embed_tokens` and `lm_head` in DDR5 RAM via PyTorch `register_forward_pre_hook` / `register_forward_hook` callbacks while executing all 28 Transformer compute layers of `Qwen2.5-1.5B-Instruct` in `float16` on the RTX 3050 (`2507.4 MB / 3720 MB` active VRAM).
+- **Resident Dual-LoRA Brain & Layer-20 Vector Router ([`nova_main.py`](sourcecode/nova_main.py)):** Keeps `Qwen2.5-0.5B-Instruct` resident with hot-swapped LoRA adapters (`nova_dsl_lora_v3_diversified` as `dsl_compiler` and `state_synthesizer`), paired with an 896-D de-coned Layer-20 mean-pooled neural vector router (`router_vectors_l20_v3_meanpool.pt`).
+- **Bi-Level Memory & Telemetry ([`nova_personal_agent.py`](sourcecode/nova_personal_agent.py), [`nova_web_memory.py`](sourcecode/nova_web_memory.py)):** Combines an in-RAM episodic buffer with persistent SQLite storage (`nova_knowledge.db`), atomic JSON agent memory (`tempfile.mkstemp` + `os.fsync` + `os.replace`), and read-only `/proc` hardware telemetry (`SandboxedSensorium`).
+
+### Method A: Dual Z3 Gatekeeper & Semantic Compiler
+- **AST-Whitelisted Constitutional Gatekeeper ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Parses `VARS` / `CONSTRAINTS` via Python `ast.parse(..., mode="eval")` against a strict node allowlist (zero `eval()`), injects immutable host safety bounds (`min_var_bound`, `max_resource_cap`), and detects under-constrained loopholes (`FLAGGED_AMBIGUOUS_LOOPHOLE`).
+- **Recursive-Descent Domain Verifier ([`nova_semantic_verifier.py`](sourcecode/nova_semantic_verifier.py)):** Normalizes syntax, checks fraction/comparative polarity and number grounding, enforces positivity axioms, and proves solution uniqueness.
+- **Format Normalization & Capped Feedback Retry ([`nova_v3_unified.py`](sourcecode/nova_v3_unified.py), [`nova_main.py`](sourcecode/nova_main.py)):** Converts lone `=` to `==`, expands implicit multiplication (`2x` → `2 * x`), infers missing `VARS:` headers, and retries with verifier feedback up to a strict attempt cap.
+
+### Method B: Contrastive Layer Decoding (DoLa)
+- **`ContrastiveLayerDecoder` ([`nova_autonomous_evolution.py`](sourcecode/nova_autonomous_evolution.py)):** Contrasts final-layer log-probabilities against premature Layer-12 hidden states projected through RMSNorm and `lm_head` ($\log P(L_{\text{final}}) - \alpha \log P(L_{\text{early}})$) as an inference-time intervention option.
+
+### Method C: Graph-of-Thoughts (GoT) Z3-Guided DAG Backtracking
+- **`Z3GraphOfThoughtsEngine` ([`nova_autonomous_evolution.py`](sourcecode/nova_autonomous_evolution.py)):** When single-pass compilation fails Z3 or semantic checks (`UNSAT`, bitshift syntax `>>`, comma-separated constraints, polarity violation), expands targeted symbolic backtracking branches (header/comma repair, partial-sum repair, multiplier direction inversion, offset inversion, joint backtrack, and targeted polarity inversion) and optionally triggers Z3 counterexample-guided regeneration, verifying every branch through both `DomainScopedZ3Verifier` and `ConstitutionalZ3Gatekeeper` without prompt-total heuristics.
+
+### Method D: Unified Pipeline Escalation & Experience Replay
+- **Multi-Method Pipeline ([`nova_dsl_pipeline.py`](sourcecode/nova_dsl_pipeline.py)):** Escalates across Method A → Constitutional Gatekeeper → Method C (GoT DAG backtracking) → optional Method B (DoLa) → optional Method D (1.5B Split-VRAM Teacher), logging verified breakthroughs to `verified_dsl_replay` in `nova_knowledge.db`.
+
+### Method E: MicroNovaLLM (2-Hop Causal Q/K Shift) & Mechanistic Interpretability
+- **`MicroNovaLLM` ([`nova_micro_llm.py`](sourcecode/nova_micro_llm.py)):** From-scratch 4-layer, 869,504-parameter Transformer with hybrid word + single-digit (`\d`) tokenization (`MicroTokenizer`), RMSNorm, offset-aware RoPE, SwiGLU MLP, 4:1 Grouped-Query Attention, and a **2-Hop Causal Q/K Shift** (`q_prev_proj`, `k_prev_proj`, `k_prev2_proj`) with exact stateful $O(T)$ KV-cache parity and AST-whitelisted Z3 verification (`solve_micro_dsl_with_z3`).
+- **Causal Ablation Suites ([`nova_micro_ablation.py`](sourcecode/nova_micro_ablation.py), [`nova_rigorous_study.py`](sourcecode/nova_rigorous_study.py)):** Mechanistic ablations comparing causal shift on/off and Layer-15 attention head interventions.
+
+### Hardened Personal Agent Layer (`nova_personal_agent.py`)
+- **Confirmation & Side-Effect Gating:** Displays parsed equations/DSL and `[repaired]` status; blocks file writes and reminders until explicit raw-user confirmation (`is_explicit_user_confirmation`).
+- **Workspace Containment:** Enforces `os.path.realpath` + `os.path.commonpath` + symlink-traversal checks inside `sourcecode/agent_workspace/`.
+- **Sandboxed `run_script` (`bwrap`):** Host script execution is disabled by default (`allow_script_execution=False`). When opted in and confirmed by raw user input, executes inside Bubblewrap with `--ro-bind / /`, `--tmpfs /tmp`, `--tmpfs /home` (plus read-only venv bind if Python resides under `/home`), `--bind agent_workspace agent_workspace`, `--unshare-net`, `--unshare-pid`, `--new-session`, `--die-with-parent`, `python -I`, timeout caps, and `RLIMIT_CPU` / `RLIMIT_AS`.
+
+---
+
+## Verified Results
+
+All metrics below include exact denominators and were observed directly in runs on the local RTX 3050 workstation:
+
+### 1. Blind Zero-Leakage Structural Holdout ($N=50$, Pure Z3 Gate, No Prompt-Total Heuristics)
+Evaluated via [`nova_blind_holdout_eval.py`](sourcecode/nova_blind_holdout_eval.py) across 5 structural families never used in `v2`/`v3` LoRA training (4-variable systems, additive chains, combined subsum clauses, GSM8K-style distractors, and pairwise systems without a grand total), using AST-whitelisted pure Z3 checks (syntax, positivity, `sat`, uniqueness):
+
+| Configuration ($N=50$ Blind Holdout) | Correct | 95% Wilson CI | Verified-but-Wrong | Abstained / Unparsed |
+| :--- | :---: | :---: | :---: | :---: |
+| **1. Raw `0.5B` Prose (Unverified)** | `0/50` (`0.0%`) | `[0.0%, 7.1%]` | `4/50` (`8.0%`) | `46/50` (`92.0%`) |
+| **2. `0.5B` Base 1-Shot + Pure Z3** | **`40/50` (`80.0%`)** | **`[67.0%, 88.8%]`** | `2/50` (`4.0%`) | `8/50` (`16.0%`) |
+| **3. `0.5B` Narrow LoRA `v2` + Pure Z3** | `5/50` (`10.0%`) | `[4.3%, 21.4%]` | `10/50` (`20.0%`) | `35/50` (`70.0%`) |
+| **4. `0.5B` Diverse LoRA `v3` + Pure Z3** | `38/50` (`76.0%`) | `[62.6%, 85.7%]` | `3/50` (`6.0%`) | `9/50` (`18.0%`) |
+| **5. `1.5B` Split-VRAM 1-Shot + Pure Z3** | **`40/50` (`80.0%`)** | **`[67.0%, 88.8%]`** | `2/50` (`4.0%`) | `8/50` (`16.0%`) |
+
+### 2. MicroNovaLLM 2-Hop Causal Shift ($N=50$ Blind Integer Stress Test)
+Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`, 869,504 parameters):
+- **Stateful KV + 2-Hop Cache Max Logit Diff:** `7.63e-06`
+- **50-Problem Blind Stress Test:** `49/50` (`98.0%`) Z3 exact match
+
+### 3. Live Regression, Gatekeeper, Sandbox & Unit Suites
+- **Deterministic Unit Suites (`unittest` across 6 test modules):** `40/40` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
+- **Live CUDA Regression Suite ([`nova_regression_suite.py`](sourcecode/nova_regression_suite.py)):** `5/5` (`100.0%`) passing (multi-fact state recall, router scope separation, context-linked follow-up, Z3 3-variable sum, Z3 fraction problem).
+- **Constitutional Z3 Gatekeeper Audit ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Verified valid pass, AST injection block (`__import__`), capacity overflow block, and ambiguity loophole detection.
+- **Live `bwrap` Isolation Probe:** Confirmed `~/.bashrc` hidden under `--tmpfs /home` (`bashrc_exists: False`) and network blocked under `--unshare-net` (`OSError`).
+
+---
+
+## Repository Layout
+
+```text
+NOVA-3/
+├── sourcecode/
+│   ├── nova_personal_agent.py        # Hardened agent, confirmation gates, bwrap sandbox, atomic memory
+│   ├── nova_dsl_pipeline.py          # Unified pipeline: Method A -> Gatekeeper -> Method C/B/D escalation
+│   ├── nova_main.py                  # Resident 0.5B Dual-LoRA CLI, Layer-20 router, GoT+Z3 integration
+│   ├── nova_gatekeeper.py            # AST-whitelisted Constitutional Z3 Safety Gatekeeper
+│   ├── nova_semantic_verifier.py     # Recursive-descent parser, domain axioms, polarity & uniqueness checks
+│   ├── nova_autonomous_evolution.py  # Method B (DoLa), Method C (GoT Z3 DAG), Method D (SQLite replay)
+│   ├── nova_gpu_brain.py             # 1.5B Split-VRAM inference engine & symbolic tools
+│   ├── nova_custom_core.py           # Custom Split-VRAM PyTorch forward hooks & VRAM budgeting
+│   ├── nova_v3_unified.py            # 1.5B unified agent, DSL normalizer, thresholded vector router
+│   ├── nova_micro_llm.py             # From-scratch 2-Hop Causal Q/K Shift Transformer + Z3 benchmark
+│   ├── nova_micro_ablation.py        # Causal shift ON/OFF & depth ablation on MicroNovaLLM
+│   ├── nova_blind_holdout_eval.py    # Zero-leakage N=50 structural holdout benchmark (AST-safe)
+│   ├── nova_ablation_ladder.py       # 5-rung pure-NL ablation ladder
+│   ├── nova_rigorous_study.py        # N=60 error taxonomy & Layer-15 causal head-ablation study
+│   ├── nova_engine.py                # Ollama/Constitutional Z3 orchestrator & SFT sample logger
+│   ├── test_retry_suite.py           # Deterministic retry, attempt-cap, and [repaired] tag tests
+│   ├── test_agent_guards.py          # Sandbox flags, path containment, and confirmation gate tests
+│   ├── test_nova_v3_frozen.py        # Frozen spec & linear Z3 solver tests
+│   ├── test_router_config.py         # Calibrated router threshold consistency tests
+│   ├── test_split_hygiene.py         # Dev/test/anchor disjointness tests
+│   └── test_methods_and_gatekeeper.py# Gatekeeper, GoT DAG, unified escalation & MicroNovaLLM tests
+├── NOVA-datacodes/                   # Modelfiles and SFT datasets
+└── README.md
+```
+
+---
+
+## Limitations
+
+1. **Pretrained Backbone Scope:** The verification, routing, and Layer-15 interpretability components build on pretrained `Qwen2.5-0.5B/1.5B` weights; only `MicroNovaLLM` was trained from scratch.
+2. **Consistency vs. Semantic Equivalence:** Z3 checks internal algebraic consistency, positivity, and uniqueness of compiled equations (`4.0%–6.0%` verified-but-wrong rate on the blind `N=50` structural holdout), not whether the natural-language translation itself faithfully captured every English nuance.
+3. **Domain Scope:** The symbolic DSL compiler targets linear integer arithmetic (`LIA`).
+
+---
+
+## Reproduction Commands
+
+```bash
+# 1. Deterministic unit suites (40 tests)
+PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python -m unittest \
+  sourcecode/test_retry_suite.py \
+  sourcecode/test_agent_guards.py \
+  sourcecode/test_nova_v3_frozen.py \
+  sourcecode/test_router_config.py \
+  sourcecode/test_split_hygiene.py \
+  sourcecode/test_methods_and_gatekeeper.py -v
+
+# 2. Constitutional Z3 Gatekeeper audit
+PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_gatekeeper.py
+
+# 3. Live CUDA regression suite (5/5 gate)
+PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_regression_suite.py
+
+# 4. Blind zero-leakage N=50 structural holdout benchmark
+PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_blind_holdout_eval.py
+
+# 5. MicroNovaLLM 2-hop causal shift + KV-cache parity + N=50 blind test
+PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_micro_llm.py --benchmark
+```
