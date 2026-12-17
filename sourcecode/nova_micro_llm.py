@@ -328,14 +328,15 @@ class MicroNovaLLM(nn.Module):
     def generate(
         self,
         prompt_ids: list[int],
-        max_new_tokens: int = 36,
+        max_new_tokens: int = 44,
         use_cache: bool = True,
         eos_token_id: int = -1,
     ) -> list[int]:
         self.eval()
+        dev = self.tok_embeddings.weight.device
 
         if not use_cache:
-            ids = torch.tensor([prompt_ids], dtype=torch.long)
+            ids = torch.tensor([prompt_ids], dtype=torch.long, device=dev)
             generated: list[int] = []
             for _ in range(max_new_tokens):
                 if ids.shape[1] >= self.cfg.max_seq_len:
@@ -345,11 +346,11 @@ class MicroNovaLLM(nn.Module):
                 if next_id == eos_token_id:
                     break
                 generated.append(next_id)
-                ids = torch.cat([ids, torch.tensor([[next_id]], dtype=torch.long)], dim=1)
+                ids = torch.cat([ids, torch.tensor([[next_id]], dtype=torch.long, device=dev)], dim=1)
             return generated
 
         self.reset_kv_cache()
-        inp = torch.tensor([prompt_ids], dtype=torch.long)
+        inp = torch.tensor([prompt_ids], dtype=torch.long, device=dev)
         logits, _ = self(inp, start_pos=0, use_cache=True)
         next_token = int(torch.argmax(logits[0, -1, :]).item())
 
@@ -362,7 +363,7 @@ class MicroNovaLLM(nn.Module):
             generated_ids.append(next_token)
             if len(generated_ids) >= max_new_tokens:
                 break
-            step_inp = torch.tensor([[next_token]], dtype=torch.long)
+            step_inp = torch.tensor([[next_token]], dtype=torch.long, device=dev)
             logits, _ = self(step_inp, start_pos=cur_pos, use_cache=True)
             next_token = int(torch.argmax(logits[0, -1, :]).item())
             cur_pos += 1
@@ -374,7 +375,7 @@ class MicroNovaLLM(nn.Module):
         self,
         prompt_str: str,
         tokenizer: Optional[MicroTokenizer] = None,
-        max_new_tokens: int = 36,
+        max_new_tokens: int = 44,
         use_cache: bool = True,
     ) -> str:
         tok = tokenizer or self.tokenizer
@@ -492,7 +493,8 @@ def solve_micro_dsl_with_z3(dsl_str: str) -> dict[str, int] | None:
 def verify_kv_cache_parity(model: MicroNovaLLM, sample_ids: list[int]) -> float:
     """Checks max logit discrepancy between uncached full-sequence and stateful KV-cached decoding."""
     model.eval()
-    ids_t = torch.tensor([sample_ids], dtype=torch.long)
+    dev = model.tok_embeddings.weight.device
+    ids_t = torch.tensor([sample_ids], dtype=torch.long, device=dev)
     with torch.no_grad():
         full_l, _ = model(ids_t, start_pos=0, use_cache=False)
         model.reset_kv_cache()
@@ -505,6 +507,7 @@ def run_blind_50_micro_benchmark() -> dict[str, float]:
     """Trains MicroNovaLLM from scratch and verifies KV-cache parity + blind N=50 integer exact match."""
     torch.manual_seed(42)
     rng = random.Random(9999)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     var2_pairs = [("X", "Y"), ("P", "Q"), ("M", "N")]
     var3_triples = [("A", "B", "C"), ("S", "T", "U")]
     mult2_map = [("twice", 2), ("three times", 3), ("four times", 4)]
@@ -538,7 +541,7 @@ def run_blind_50_micro_benchmark() -> dict[str, float]:
     tokenizer = MicroTokenizer()
     tokenizer.build_vocab([p + t for p, t in train_data + blind_tests])
     cfg = MicroNovaConfig()
-    model = MicroNovaLLM(cfg, tokenizer=tokenizer)
+    model = MicroNovaLLM(cfg, tokenizer=tokenizer).to(device)
 
     encoded_train = []
     for p, t in train_data:
@@ -563,6 +566,8 @@ def run_blind_50_micro_benchmark() -> dict[str, float]:
             for r, (inp, lbl) in enumerate(b):
                 ib[r, : inp.size(0)] = inp
                 lb[r, : lbl.size(0)] = lbl
+            ib = ib.to(device)
+            lb = lb.to(device)
             optimizer.zero_grad()
             _, loss = model(ib, labels=lb)
             loss.backward()
@@ -578,6 +583,8 @@ def run_blind_50_micro_benchmark() -> dict[str, float]:
         z3_exp = solve_micro_dsl_with_z3(expected_t.strip())
         if z3_pred == z3_exp and z3_exp is not None:
             passed += 1
+        else:
+            print(f"  [MISS] Prompt: {p} | Pred DSL: {pred_dsl!r} (z3={z3_pred}) | Exp: {expected_t.strip()!r} (z3={z3_exp})")
 
     elapsed = time.perf_counter() - t0
     print("=" * 82)

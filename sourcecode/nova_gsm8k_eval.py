@@ -49,52 +49,92 @@ def extract_prose_final_number(text: str) -> Optional[float]:
 
 
 def _extract_dsl_block(raw_text: str) -> str:
-    """Extracts VARS:/CONSTRAINTS: lines cleanly, ignoring Plan text and trailing prose."""
-    lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
-    vars_line = None
+    """Extracts the final VARS:/CONSTRAINTS: block cleanly, ignoring prose Plan text and LaTeX delimiters."""
+    # Pre-strip LaTeX math wrappers and \text{...} without disturbing prose punctuation
+    pre = raw_text.replace("\\left", "").replace("\\right", "")
+    pre = re.sub(r"\\text\{([A-Za-z0-9_\s]+)\}", lambda m: m.group(1).strip().replace(" ", "_"), pre)
+    pre = pre.replace("\\(", "").replace("\\)", "").replace("\\[", "").replace("\\]", "")
+
+    lines = [ln.strip() for ln in pre.splitlines() if ln.strip()]
+    vars_lines: List[str] = []
     cons_lines: List[str] = []
+    ans_binding: Optional[str] = None
+    in_vars = False
     in_cons = False
     for ln in lines:
         up = ln.upper()
         if up.startswith("VARS:"):
-            vars_line = ln
+            rest = ln.split(":", 1)[1].strip()
+            vars_lines = [rest] if rest else []
+            in_vars = True
             in_cons = False
-        elif up.startswith("CONSTRAINTS:"):
-            cons_lines = [ln.split(":", 1)[1].strip()]
+        elif re.match(r"^CONSTRAINTS?\s*:", up):
+            rest = ln.split(":", 1)[1].strip()
+            cons_lines = [rest] if (rest and rest.upper() != "NONE") else []
+            in_vars = False
             in_cons = True
+        elif up.startswith("ANS:"):
+            cand_ans = ln.split(":", 1)[1].strip()
+            if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", cand_ans) and cand_ans.upper() not in ("NONE", "LET'S", "CALCULATE"):
+                ans_binding = cand_ans
+            elif re.match(r"^[-+]?\d[\d,]*(?:\.\d+)?$", cand_ans):
+                ans_binding = cand_ans.replace(",", "")
+            in_vars = False
+            in_cons = False
+        elif in_vars and not up.startswith(("PLAN:", "ANSWER:", "NOTE:", "FINAL", "EXTRA:")):
+            vars_lines.append(ln)
         elif in_cons:
-            if any(op in ln for op in ("==", "!=", "<=", ">=", "<", ">", "=")) and not up.startswith(("PLAN:", "ANSWER:", "NOTE:")):
+            if any(op in ln for op in ("==", "!=", "<=", ">=", "<", ">", "=")) and not up.startswith(
+                ("PLAN:", "ANSWER:", "NOTE:", "FINAL", "EXTRA:")
+            ):
                 cons_lines.append(ln)
             else:
-                break
-    if vars_line and cons_lines:
-        joined = "; ".join(c for c in cons_lines if c)
-        return f"{vars_line}\nCONSTRAINTS: {joined}"
+                in_cons = False
+
+    if cons_lines:
+        cons_joined = "; ".join(c for c in cons_lines if c)
+        if ans_binding and not re.search(r"\bANS\b", cons_joined):
+            cons_joined = f"{cons_joined}; ANS == {ans_binding}"
+        if vars_lines:
+            vars_joined = ", ".join(v.strip(",") for vl in vars_lines for v in vl.split(",") if v.strip(", "))
+            return f"VARS: {vars_joined}\nCONSTRAINTS: {cons_joined}"
+        return f"CONSTRAINTS: {cons_joined}"
     return raw_text.strip()
 
 
 def _repair_gsm8k_dsl(dsl_text: str) -> List[str]:
-    """Generates clean repair candidates (syntax normalization + unpinned ANS linking)."""
+    """Generates clean repair candidates (syntax normalization, unused-var pruning, ANS linking)."""
     extracted = _extract_dsl_block(dsl_text)
     clean = Z3GraphOfThoughtsEngine._normalize_syntax(extracted)
-    candidates = [clean]
 
-    # Repair: if ANS is declared in VARS but missing from CONSTRAINTS, bind ANS == last defined var
-    v_m = re.search(r"VARS\s*:\s*([^\n|]+)", clean)
-    c_m = re.search(r"CONSTRAINTS\s*:\s*(.+)", clean, flags=re.S)
-    if v_m and c_m:
-        vars_list = [v.strip() for v in v_m.group(1).split(",") if v.strip()]
+    c_m = re.search(r"CONSTRAINTS?\s*:\s*(.+)", clean, flags=re.S | re.IGNORECASE)
+    v_m = re.search(r"VARS\s*:\s*([^\n|]+)", clean, flags=re.IGNORECASE)
+    candidates: List[str] = []
+
+    if c_m:
         cons_str = c_m.group(1).strip()
-        if "ANS" in vars_list and not re.search(r"\bANS\b", cons_str):
+        cons_idents = list(dict.fromkeys(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\b", cons_str)))
+        declared = [v.strip() for v in v_m.group(1).split(",") if v.strip()] if v_m else []
+
+        # Merge declared and referenced identifiers so forgotten variables stay flagged for Z3 retry
+        merged_vars = list(dict.fromkeys(declared + cons_idents))
+        if merged_vars:
+            merged_dsl = f"VARS: {', '.join(merged_vars)}\nCONSTRAINTS: {cons_str}"
+            candidates.append(merged_dsl)
+            v_m = re.search(r"VARS\s*:\s*([^\n|]+)", merged_dsl, flags=re.IGNORECASE)
+
+        # Fallback: bind ANS if declared without an explicit ANS equation (only if no other vars are unconstrained)
+        if v_m and "ANS" in [v.strip() for v in v_m.group(1).split(",")] and not re.search(r"\bANS\b", cons_str):
+            vars_list = [v.strip() for v in v_m.group(1).split(",") if v.strip()]
             other_vars = [v for v in vars_list if v != "ANS"]
             if other_vars:
                 candidates.append(f"VARS: {', '.join(vars_list)}\nCONSTRAINTS: {cons_str}; ANS == {other_vars[-1]}")
-        # Also try removing undeclared/unused ANS from VARS if other vars define the system
-        if "ANS" in vars_list and not re.search(r"\bANS\b", cons_str) and len(vars_list) >= 2:
-            trimmed = [v for v in vars_list if v != "ANS"]
-            candidates.append(f"VARS: {', '.join(trimmed)}\nCONSTRAINTS: {cons_str}")
+            if len(vars_list) >= 2:
+                candidates.append(f"VARS: {', '.join(other_vars)}\nCONSTRAINTS: {cons_str}")
+    else:
+        candidates.append(clean)
 
-    return candidates
+    return candidates or [clean]
 
 
 def verify_gsm8k_dsl(
@@ -203,6 +243,8 @@ def run_gsm8k_benchmark(limit: int = 50):
         "3. Raw 1.5B Split-VRAM Prose": {"correct": 0, "wrong": 0, "abstain": 0},
         "4. 1.5B CoT-to-DSL + Z3 Real": {"correct": 0, "wrong": 0, "abstain": 0},
         "5. 1.5B CoT-to-DSL + Z3 Retry": {"correct": 0, "wrong": 0, "abstain": 0},
+        "6. Reconciled Z3 (Audit)": {"correct": 0, "wrong": 0, "abstain": 0},
+        "7. Strict Z3==Prose Consensus": {"correct": 0, "wrong": 0, "abstain": 0},
     }
 
     print("[1/5] Running Batched Raw 0.5B Prose (N=50)...", flush=True)
@@ -237,9 +279,11 @@ def run_gsm8k_benchmark(limit: int = 50):
 
     print("[3/5] Running Batched Raw 1.5B Split-VRAM Prose (N=50)...", flush=True)
     t_s = time.perf_counter()
-    prose_15 = batch_generate(engine_15b.model, engine_15b.tokenizer, prose_prompts, max_new_tokens=200, device="cpu", batch_size=4)
+    prose_15 = batch_generate(engine_15b.model, engine_15b.tokenizer, prose_prompts, max_new_tokens=220, device="cpu", batch_size=1)
+    prose_15_nums: List[Optional[float]] = []
     for (_, gold), txt in zip(problems, prose_15):
         pred = extract_prose_final_number(txt)
+        prose_15_nums.append(pred)
         if pred is None:
             stats["3. Raw 1.5B Split-VRAM Prose"]["abstain"] += 1
         elif abs(pred - gold) < 1e-3:
@@ -248,9 +292,9 @@ def run_gsm8k_benchmark(limit: int = 50):
             stats["3. Raw 1.5B Split-VRAM Prose"]["wrong"] += 1
     print(f"      -> Done in {time.perf_counter() - t_s:.1f}s!")
 
-    print("[4/5] Running Batched 1.5B CoT-to-DSL + Z3 Real (N=50)...", flush=True)
+    print("[4/6] Running Batched 1.5B CoT-to-DSL + Z3 Real (N=50)...", flush=True)
     t_s = time.perf_counter()
-    dsl_15 = batch_generate(engine_15b.model, engine_15b.tokenizer, cot_dsl_prompts, max_new_tokens=200, device="cpu", batch_size=4)
+    dsl_15 = batch_generate(engine_15b.model, engine_15b.tokenizer, cot_dsl_prompts, max_new_tokens=240, device="cpu", batch_size=1)
 
     retry_indices: List[int] = []
     retry_prompts: List[str] = []
@@ -277,23 +321,65 @@ def run_gsm8k_benchmark(limit: int = 50):
             )
     print(f"      -> Done in {time.perf_counter() - t_s:.1f}s!")
 
-    print(f"[5/5] Running Z3-Feedback Retry on {len(retry_indices)} Rejected 1.5B Problems...", flush=True)
+    print(f"[5/6] Running Crisp Z3-Feedback Retry on {len(retry_indices)} Rejected 1.5B Problems...", flush=True)
     t_s = time.perf_counter()
     retried_map: Dict[int, Tuple[str, Optional[float]]] = {}
     if retry_prompts:
-        retry_outs = batch_generate(engine_15b.model, engine_15b.tokenizer, retry_prompts, max_new_tokens=200, device="cpu", batch_size=4)
+        retry_outs = batch_generate(engine_15b.model, engine_15b.tokenizer, retry_prompts, max_new_tokens=240, device="cpu", batch_size=1)
         for idx, raw_r in zip(retry_indices, retry_outs):
             st_r, ans_r, _, _ = verify_gsm8k_dsl(raw_r, gatekeeper)
             retried_map[idx] = (st_r, ans_r)
 
+    final_z3_results: List[Tuple[str, Optional[float]]] = []
+    discrepancy_indices: List[int] = []
+    discrepancy_prompts: List[str] = []
     for idx, (_, gold) in enumerate(problems):
         st, ans = first_pass_results[idx]
         if st != "VERIFIED_UNIQUE_SAFE" and idx in retried_map:
             st, ans = retried_map[idx]
+        final_z3_results.append((st, ans))
         if st == "VERIFIED_UNIQUE_SAFE" and ans is not None:
             stats["5. 1.5B CoT-to-DSL + Z3 Retry"]["correct" if abs(ans - gold) < 1e-3 else "wrong"] += 1
+            p_num = prose_15_nums[idx]
+            if p_num is not None and abs(ans - p_num) > 1e-2:
+                discrepancy_indices.append(idx)
+                disc_q = (
+                    f"{problems[idx][0]}\n\n"
+                    f"[Discrepancy Audit: One solver gave {p_num:g} while your previous Z3 equations solved to {ans:g}.]\n"
+                    "Re-read the problem carefully and rewrite VARS: and CONSTRAINTS: making sure no multiplier, percentage, or step is omitted."
+                )
+                discrepancy_prompts.append(
+                    engine_15b.tokenizer.apply_chat_template(
+                        [{"role": "system", "content": cot_dsl_sys}, {"role": "user", "content": disc_q}],
+                        tokenize=False,
+                        add_generation_prompt=True,
+                    )
+                )
         else:
             stats["5. 1.5B CoT-to-DSL + Z3 Retry"]["abstain"] += 1
+    print(f"      -> Done in {time.perf_counter() - t_s:.1f}s!")
+
+    print(f"[6/6] Running Dual-Path Z3==Prose Audit & Discrepancy Reconciliation ({len(discrepancy_indices)} mismatches)...", flush=True)
+    t_s = time.perf_counter()
+    disc_map: Dict[int, Tuple[str, Optional[float]]] = {}
+    if discrepancy_prompts:
+        disc_outs = batch_generate(engine_15b.model, engine_15b.tokenizer, discrepancy_prompts, max_new_tokens=240, device="cpu", batch_size=1)
+        for idx, raw_d in zip(discrepancy_indices, disc_outs):
+            st_d, ans_d, _, _ = verify_gsm8k_dsl(raw_d, gatekeeper)
+            if st_d == "VERIFIED_UNIQUE_SAFE" and ans_d is not None:
+                disc_map[idx] = (st_d, ans_d)
+
+    for idx, (_, gold) in enumerate(problems):
+        st, ans = disc_map.get(idx, final_z3_results[idx])
+        p_num = prose_15_nums[idx]
+        if st == "VERIFIED_UNIQUE_SAFE" and ans is not None:
+            stats["6. Reconciled Z3 (Audit)"]["correct" if abs(ans - gold) < 1e-3 else "wrong"] += 1
+        else:
+            stats["6. Reconciled Z3 (Audit)"]["abstain"] += 1
+        if st == "VERIFIED_UNIQUE_SAFE" and ans is not None and p_num is not None and abs(ans - p_num) <= 1e-2:
+            stats["7. Strict Z3==Prose Consensus"]["correct" if abs(ans - gold) < 1e-3 else "wrong"] += 1
+        else:
+            stats["7. Strict Z3==Prose Consensus"]["abstain"] += 1
     print(f"      -> Done in {time.perf_counter() - t_s:.1f}s!")
 
     print("\n" + "=" * 102)

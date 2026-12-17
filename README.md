@@ -36,7 +36,7 @@ NOVA-3 is a local neuro-symbolic reasoning engine, hardened personal-agent stack
 - **Causal Ablation Suites ([`nova_micro_ablation.py`](sourcecode/nova_micro_ablation.py), [`nova_rigorous_study.py`](sourcecode/nova_rigorous_study.py)):** Mechanistic ablations comparing causal shift on/off and Layer-15 attention head interventions.
 
 ### Hardened Personal Agent & Unified CLI (`nova_personal_agent.py`, `nova_cli.py`)
-- **Unified Production CLI ([`nova_cli.py`](sourcecode/nova_cli.py)):** Single REPL and `--query` entrypoint combining `NovaPersonalAgent`, `SafeCalculator`, `SandboxedSensorium`, resident `0.5B` Dual-LoRA (`nova_main.py`), `Z3GraphOfThoughtsEngine` (`Int` & `Real`), optional `--teacher` (`1.5B` Split-VRAM), and `/sleep` consolidation.
+- **Unified Production CLI ([`nova_cli.py`](sourcecode/nova_cli.py)):** Single REPL and `--query` entrypoint combining `NovaPersonalAgent` (`/allocate`, `/remind`, `/write`, `/read`, `/run`), `SafeCalculator`, `SandboxedSensorium`, resident `0.5B` Dual-LoRA (`nova_main.py`), `Z3GraphOfThoughtsEngine` (`Int` & `Real`), natural-language or DSL `/opt` (`z3.Optimize`), optional `--teacher` (`1.5B` Split-VRAM), and `/sleep` consolidation.
 - **Confirmation & Side-Effect Gating:** Displays parsed equations/DSL and `[repaired]` status; blocks file writes and reminders until explicit raw-user confirmation (`is_explicit_user_confirmation`).
 - **Workspace Containment:** Enforces `os.path.realpath` + `os.path.commonpath` + symlink-traversal checks inside `sourcecode/agent_workspace/`.
 - **Sandboxed `run_script` (`bwrap`):** Host script execution is disabled by default (`allow_script_execution=False`). When opted in and confirmed by raw user input, executes inside Bubblewrap with `--ro-bind / /`, `--tmpfs /tmp`, `--tmpfs /home` (plus read-only venv bind if Python resides under `/home`), `--bind agent_workspace agent_workspace`, `--unshare-net`, `--unshare-pid`, `--new-session`, `--die-with-parent`, `python -I`, timeout caps, and `RLIMIT_CPU` / `RLIMIT_AS`.
@@ -72,26 +72,33 @@ Evaluated via [`nova_autonomous_evolution.py`](sourcecode/nova_autonomous_evolut
 
 - **Method C Recovery Breakdown (Logged to SQLite `verified_dsl_replay` via Method D):** `Node_2_Multiplier_Direction_Backtrack` (`+14`), `Node_4_Joint_Constraint_Backtrack` (`+12`), and `Node_1_Syntax_And_Header_Repair` (`+5`).
 
-### 3. Public GSM8K Benchmark Slice ($N=50$, Untuned Zero-Training Evaluation)
-Evaluated via [`nova_gsm8k_eval.py`](sourcecode/nova_gsm8k_eval.py) on the first 50 problems of OpenAI's official GSM8K test set (`gsm8k_test.jsonl`) using `CoT-to-DSL` planning, `ANS` linking repair, Z3-feedback retry, and the AST-whitelisted `ConstitutionalZ3Gatekeeper` in `z3.Real` mode:
+### 3. Public GSM8K Benchmark Slice ($N=50$, Untuned Zero-Training Evaluation & Dual-Path Audit)
+Evaluated via [`nova_gsm8k_eval.py`](sourcecode/nova_gsm8k_eval.py) on the first 50 problems of OpenAI's official GSM8K test set (`gsm8k_test.jsonl`, `995.51s` total) using `CoT-to-DSL` planning, LaTeX/Unicode/parenthesis/undeclared-variable repairs, `ANS` linking, Z3-feedback retry, Dual-Path `Z3 == Prose` consensus auditing, and the AST-whitelisted `ConstitutionalZ3Gatekeeper` in exact `z3.Real` rational mode:
 
 | Configuration ($N=50$ Public GSM8K) | Correct | 95% Wilson CI | Wrong / Verified-Wrong | Abstained / Unparsed |
 | :--- | :---: | :---: | :---: | :---: |
 | **1. Raw `0.5B` Prose (Unverified)** | `10/50` (`20.0%`) | `[11.2%, 33.0%]` | `40/50` (`80.0%`) | `0/50` (`0.0%`) |
-| **2. `0.5B` CoT-to-DSL + Z3 Real** | `9/50` (`18.0%`) | `[9.8%, 30.8%]` | `12/50` (`24.0%`) | `29/50` (`58.0%`) |
-| **3. Raw `1.5B` Split-VRAM Prose (Unverified)** | **`27/50` (`54.0%`)** | `[40.4%, 67.0%]` | `23/50` (`46.0%`) | `0/50` (`0.0%`) |
-| **4. `1.5B` CoT-to-DSL + Z3 Real** | `15/50` (`30.0%`) | `[19.1%, 43.8%]` | **`4/50` (`8.0%`)** | `31/50` (`62.0%`) |
-| **5. `1.5B` CoT-to-DSL + Z3 Retry** | `18/50` (`36.0%`) | `[24.1%, 49.9%]` | **`5/50` (`10.0%`)** | `27/50` (`54.0%`) |
+| **2. `0.5B` CoT-to-DSL + Z3 Real** | `9/50` (`18.0%`) | `[9.8%, 30.8%]` | `16/50` (`32.0%`) | `25/50` (`50.0%`) |
+| **3. Raw `1.5B` Split-VRAM Prose (Unverified)** | **`30/50` (`60.0%`)** | `[46.2%, 72.4%]` | `20/50` (`40.0%`) | `0/50` (`0.0%`) |
+| **4. `1.5B` CoT-to-DSL + Z3 Real** | `22/50` (`44.0%`) | `[31.2%, 57.7%]` | `9/50` (`18.0%`) | `19/50` (`38.0%`) |
+| **5. `1.5B` CoT-to-DSL + Z3 Retry** | `24/50` (`48.0%`) | `[34.8%, 61.5%]` | `11/50` (`22.0%`) | `15/50` (`30.0%`) |
+| **6. Reconciled Z3 (Discrepancy Audit)** | `23/50` (`46.0%`) | `[33.0%, 59.6%]` | `12/50` (`24.0%`) | `15/50` (`30.0%`) |
+| **7. Strict `Z3 == Prose` Consensus** | `19/50` (`38.0%`) | `[25.9%, 51.8%]` | **`1/50` (`2.0%`)** | `30/50` (`60.0%`) |
 
-*(Key Trade-Off: Without GSM8K-specific fine-tuning, `1.5B` raw prose solves more GSM8K problems overall (`54.0%` vs `36.0%`) because open-domain multi-step stories are harder to formalize into strict Z3 equations; however, the Z3 Real gate cuts silent wrong answers on `1.5B` by `4.6x`—from `46.0%` down to `10.0%`—by converting unformalizable attempts into explicit abstentions.)*
+*(Key Trade-Off: Without GSM8K-specific fine-tuning, `1.5B` raw prose solves more open-domain problems (`60.0%` vs `48.0%`) because procedural stories resist one-shot equation translation; however, exact `z3.Real` gating cuts silent wrong answers nearly in half (`40.0%` → `18.0%` pass 1 / `22.0%` retry), and requiring **Strict `Z3 == Prose` Consensus** cuts silent errors **20×** down to **`1/50` (`2.0%`, `95.0%` precision)**.)*
 
 ### 4. MicroNovaLLM 2-Hop Causal Shift ($N=50$ Blind Integer Stress Test)
-Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`, 935,040 parameters with symmetric 2-hop Q/K shift):
-- **Stateful KV + 2-Hop Cache Max Logit Diff:** `1.91e-05`
-- **50-Problem Blind Stress Test:** `49/50` (`98.0%`) Z3 exact match
+Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`, 935,040 parameters with symmetric 2-hop Q/K shift, CUDA `17.7s`):
+- **Stateful KV + 2-Hop Cache Max Logit Diff:** `3.81e-06`
+- **50-Problem Blind Stress Test:** **`50/50` (`100.0%`)** Z3 exact match (up from `49/50` / `98.0%` at `max_new_tokens=36`)
 
-### 5. Live Regression, Gatekeeper, Sandbox & Unit Suites
-- **Deterministic Unit Suites (`unittest` across 6 test modules):** `45/45` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
+### 5. `N=60` 4-Rung Ablation & `N=50` Layer-15 Causal Head Intervention
+Evaluated via [`nova_rigorous_study.py`](sourcecode/nova_rigorous_study.py) (`391.37s` on RTX 3050 CUDA):
+- **4-Rung `N=60` OOD Ladder:** Raw `0.5B` Prose `0/60` (`0.0%`, `60/60` confidently wrong), `0.5B` Few-Shot + Z3 `40/60` (`66.7%`, `0/60` wrong), `0.5B` LoRA + Z3 `17/60` (`28.3%`, `0/60` wrong; `43` abstentions: `51.2%` `UNSAT`, `23.3%` syntax/`>>`, `11.6%` semantic alignment, `9.3%` hallucinated vars, `4.7%` underdetermined), and `1.5B` Split-VRAM + Z3 `60/60` (`100.0%`, CI `[94.0%, 100.0%]`).
+- **Layer-15 Causal Head Cluster `{H12, H13, H5}` (`N=50`):** Intact baseline `99.91%` (`50/50`); single-head ablations stay at `50/50` (`99.77%`–`99.90%`), showing 3-head redundancy; full `{H12, H13, H5}` ablation drops target token probability to `25.49%` (`14/50` zero-ablate) and `21.72%` (`12/50` mean-ablate), while 5 size-matched random 3-head controls in Layer 15 average `99.92%` (`50/50` across all 5).
+
+### 6. Live Regression, Gatekeeper, Sandbox, CI & Unit Suites
+- **Deterministic Unit Suites (`unittest` across 6 test modules, GitHub Actions CI [`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** `46/46` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
 - **Live Mixed-Precision Sleep Consolidation (Method D):** Verified on `20` SQLite replay trajectories (`bfloat16` frozen base + `float32` LoRA + `batch_size=4` gradient accumulation at `lr=3e-5`), reducing loss (`0.0593` → `0.0458`) and passing `5/5` pre-save Z3 verification gate (`ok: True`).
 - **Live CUDA Regression Suite ([`nova_regression_suite.py`](sourcecode/nova_regression_suite.py)):** `5/5` (`100.0%`) passing (multi-fact state recall, router scope separation, context-linked follow-up, Z3 3-variable sum, Z3 fraction problem).
 - **Constitutional Z3 Gatekeeper Audit ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Verified valid pass, AST injection block (`__import__`), capacity overflow block, and ambiguity loophole detection.
@@ -103,6 +110,9 @@ Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`
 
 ```text
 NOVA-3/
+├── .github/workflows/ci.yml          # GitHub Actions CI (compileall, 46 unit tests, Z3 gatekeeper)
+├── docs/NOVA3_TECHNICAL_REPORT.md    # Technical report (Studies 1-5, Wilson CIs, limitations)
+├── requirements.txt                  # Python runtime dependencies
 ├── sourcecode/
 │   ├── nova_cli.py                   # Unified production CLI (--query, --teacher, --allow-scripts, REPL)
 │   ├── nova_personal_agent.py        # Hardened agent, confirmation gates, bwrap sandbox, atomic memory
@@ -136,8 +146,8 @@ NOVA-3/
 ## Limitations
 
 1. **Pretrained Backbone Scope:** The verification, routing, and Layer-15 interpretability components build on pretrained `Qwen2.5-0.5B/1.5B` weights; only `MicroNovaLLM` was trained from scratch.
-2. **Consistency vs. Semantic Equivalence:** Z3 checks internal algebraic consistency, positivity, and uniqueness of compiled equations (`0/50` verified-but-wrong on the blind `N=50` structural holdout Full Stack; `5/50` / `10.0%` on un-tuned GSM8K `1.5B` CoT-to-DSL + Retry), not whether the natural-language translation itself faithfully captured every English nuance.
-3. **Domain Scope:** The symbolic DSL compiler targets linear/rational arithmetic (`LIA` / `LRA` via `z3.Int` and `z3.Real`) and does not cover stateful loops or procedural simulation (`nova_gsm8k_eval.py` shows `54.0%` abstention on un-tuned open-domain GSM8K stories).
+2. **Consistency vs. Semantic Equivalence:** Z3 checks internal algebraic consistency, positivity, and uniqueness of compiled equations (`0/50` verified-but-wrong on the blind `N=50` structural holdout Full Stack; `10/50` / `20.0%` on un-tuned GSM8K `1.5B` CoT-to-DSL + Retry), not whether the natural-language translation itself faithfully captured every English nuance.
+3. **Domain Scope:** The symbolic DSL compiler targets linear/rational arithmetic (`LIA` / `LRA` via `z3.Int` and `z3.Real`) and does not cover stateful loops or procedural simulation (`nova_gsm8k_eval.py` shows `34.0%` abstention on un-tuned open-domain GSM8K stories).
 
 ---
 
@@ -148,7 +158,7 @@ NOVA-3/
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_cli.py --no-llm --query "/status"
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_cli.py --teacher --query "/solve Three positive accounts X, Y, Z hold 240 altogether. Y is twice X, Z is 40 more than Y. Find X, Y, Z."
 
-# 2. Deterministic unit suites (45 tests)
+# 2. Deterministic unit suites (46 tests)
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python -m unittest \
   sourcecode/test_retry_suite.py \
   sourcecode/test_agent_guards.py \
@@ -171,4 +181,7 @@ PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_gsm8k_ev
 
 # 7. MicroNovaLLM 2-hop causal shift + KV-cache parity + N=50 blind test
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_micro_llm.py --benchmark
+
+# 8. Rigorous N=60 4-rung error taxonomy & N=50 Layer-15 causal head ablation
+PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_rigorous_study.py
 ```

@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import json
 import re
 import sqlite3
@@ -59,7 +60,9 @@ class UnifiedNovaCLI:
         got = Z3GraphOfThoughtsEngine(gatekeeper=gate, check_missing_nums=not use_real, domain=domain)
 
         student_dsl = ""
-        if self.main_system is not None:
+        if "VARS:" in problem.upper() and ("|" in problem or "CONSTRAINTS" in problem.upper()):
+            student_dsl = Z3GraphOfThoughtsEngine._normalize_syntax(problem)
+        elif self.main_system is not None:
             if hasattr(self.main_system.model, "set_adapter") and "dsl_compiler" in self.main_system.model.peft_config:
                 self.main_system.model.set_adapter("dsl_compiler")
             msgs = [
@@ -122,6 +125,53 @@ class UnifiedNovaCLI:
             log_verified_breakthrough_to_sqlite(problem, res["dsl"], res["solution"])
         return res
 
+    def compile_optimize_dsl(self, problem: str) -> str:
+        """Compiles a natural-language optimization problem into VARS / CONSTRAINTS / MINIMIZE|MAXIMIZE."""
+        opt_sys = (
+            "Translate the optimization word problem into strictly three lines:\n"
+            "VARS: <comma-separated variable names>\n"
+            "CONSTRAINTS: <semicolon-separated linear inequalities/equations>\n"
+            "MAXIMIZE: <linear objective expression> (or MINIMIZE: <expression>)\n\n"
+            "Example:\n"
+            "User: Allocate CPU X and GPU Y up to 100 units total with X >= 10, Y >= 20, maximizing 3*X + 5*Y.\n"
+            "Assistant:\nVARS: X, Y\nCONSTRAINTS: X + Y <= 100; X >= 10; Y >= 20\nMAXIMIZE: 3 * X + 5 * Y"
+        )
+        if self.enable_teacher:
+            teacher = self._get_teacher()
+            raw, _ = teacher.generate_fast(
+                [{"role": "system", "content": opt_sys}, {"role": "user", "content": problem}],
+                max_tokens=140,
+            )
+            return Z3GraphOfThoughtsEngine._normalize_syntax(raw)
+        if self.main_system is None:
+            return problem
+        import torch
+
+        msgs = [{"role": "system", "content": opt_sys}, {"role": "user", "content": problem}]
+        p_str = self.main_system.tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        inp = self.main_system.tokenizer(p_str, return_tensors="pt").to(self.main_system.device)
+        if hasattr(self.main_system.model, "disable_adapter"):
+            with self.main_system.model.disable_adapter():
+                with torch.no_grad():
+                    out = self.main_system.model.generate(
+                        **inp,
+                        max_new_tokens=140,
+                        do_sample=False,
+                        eos_token_id=self.main_system.tokenizer.eos_token_id,
+                        pad_token_id=self.main_system.tokenizer.eos_token_id,
+                    )
+        else:
+            with torch.no_grad():
+                out = self.main_system.model.generate(
+                    **inp,
+                    max_new_tokens=140,
+                    do_sample=False,
+                    eos_token_id=self.main_system.tokenizer.eos_token_id,
+                    pad_token_id=self.main_system.tokenizer.eos_token_id,
+                )
+        raw = self.main_system.tokenizer.decode(out[0, inp.input_ids.shape[1] :], skip_special_tokens=True).strip()
+        return Z3GraphOfThoughtsEngine._normalize_syntax(raw)
+
     def handle_input(self, user_input: str, raw_confirmation: Optional[str] = None) -> Dict[str, Any]:
         stripped = user_input.strip()
         low = stripped.lower()
@@ -162,12 +212,16 @@ class UnifiedNovaCLI:
             return {"route": "RUN_SCRIPT", "ok": bool(res.get("ok")), "result": res, "output": json.dumps(res)}
 
         if low.startswith("/opt "):
-            dsl_text = stripped[len("/opt ") :].strip()
+            payload = stripped[len("/opt ") :].strip()
+            if "VARS:" in payload.upper() and ("CONSTRAINTS" in payload.upper() or "|" in payload):
+                dsl_text = Z3GraphOfThoughtsEngine._normalize_syntax(payload)
+            else:
+                dsl_text = self.compile_optimize_dsl(payload)
             use_real = "." in dsl_text or "/" in dsl_text
             gate = self.real_gate if use_real else self.int_gate
             res = gate.verify_and_solve(dsl_text, require_unique=False)
             ok = res.get("status") in ("VERIFIED_OPTIMAL_SAFE", "VERIFIED_UNIQUE_SAFE")
-            return {"route": "Z3_OPTIMIZE", "ok": ok, "result": res, "output": json.dumps(res)}
+            return {"route": "Z3_OPTIMIZE", "ok": ok, "dsl": dsl_text, "result": res, "output": json.dumps(res)}
 
         if low.startswith("/allocate "):
             payload = stripped[len("/allocate ") :].strip()
@@ -185,7 +239,7 @@ class UnifiedNovaCLI:
         if low == "/replay":
             count = 0
             if DB_PATH.exists():
-                with sqlite3.connect(DB_PATH) as conn:
+                with contextlib.closing(sqlite3.connect(DB_PATH)) as conn:
                     count = conn.execute("SELECT COUNT(*) FROM verified_dsl_replay").fetchone()[0]
             return {"route": "REPLAY", "ok": True, "count": count, "output": f"verified_dsl_replay rows: {count}"}
 
@@ -194,9 +248,11 @@ class UnifiedNovaCLI:
             return {"route": "SLEEP_CONSOLIDATION", "ok": bool(res.get("ok")), "output": json.dumps(res)}
 
         if low.startswith(("/solve ", "/real ")):
-            use_real = low.startswith("/real ")
             prob = stripped.split(" ", 1)[1].strip()
-            res = self.solve_dsl_problem(prob, use_real=use_real)
+            needs_real = low.startswith("/real ") or bool(
+                re.search(r"(?:\d+\.\d+|%|half|third|fourth|quarter|ratio|fraction|average|discount|/)", prob, re.I)
+            )
+            res = self.solve_dsl_problem(prob, use_real=needs_real)
             ok = res.get("status") == "VERIFIED"
             tag = " [repaired]" if res.get("depth", 0) > 0 else ""
             out = (
@@ -204,7 +260,7 @@ class UnifiedNovaCLI:
                 if ok
                 else f"[UNVERIFIED — {res.get('status')}] {res.get('reason', 'could not verify')}"
             )
-            return {"route": "Z3_REAL" if use_real else "Z3_INT", "ok": ok, "result": res, "output": out}
+            return {"route": "Z3_REAL" if needs_real else "Z3_INT", "ok": ok, "result": res, "output": out}
 
         calc_val = SafeCalculator.try_eval_arithmetic(stripped)
         if calc_val is not None:

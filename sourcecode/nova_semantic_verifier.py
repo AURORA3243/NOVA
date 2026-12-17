@@ -117,7 +117,8 @@ class RecursiveDescentDSLParser:
             val_str = self.consume("FLOAT").value
             return RealVal(val_str) if self.real_mode else float(val_str)
         if tok and tok.kind == "NUMBER":
-            return int(self.consume("NUMBER").value)
+            val_int = int(self.consume("NUMBER").value)
+            return RealVal(val_int) if self.real_mode else val_int
         if tok and tok.kind == "ID":
             name = self.consume("ID").value
             if name not in self.z3_vars:
@@ -356,9 +357,9 @@ class DomainScopedZ3Verifier:
             }
 
         model = solver.model()
+        raw_model_vals = {name: model[z3_vars[name]] for name in var_names}
         sol: Dict[str, Any] = {}
-        for name in var_names:
-            val = model[z3_vars[name]]
+        for name, val in raw_model_vals.items():
             if is_real:
                 frac = val.as_fraction()
                 sol[name] = int(frac) if frac.denominator == 1 else round(float(frac), 6)
@@ -367,7 +368,7 @@ class DomainScopedZ3Verifier:
 
         if require_unique:
             solver.push()
-            solver.add(Or([z3_vars[name] != (RealVal(str(val)) if is_real else val) for name, val in sol.items()]))
+            solver.add(Or([z3_vars[name] != raw_model_vals[name] for name in var_names]))
             alt_check = solver.check()
             alt_sol = None
             if alt_check == sat:

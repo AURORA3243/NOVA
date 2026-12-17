@@ -1,0 +1,47 @@
+name: NOVA-3 CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies (CPU PyTorch + Z3)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install transformers peft z3-solver
+
+      - name: Syntax check all sourcecode modules
+        run: |
+          python -m compileall -q sourcecode
+
+      - name: Run deterministic unit suites (46 tests)
+        env:
+          PYTHONPATH: sourcecode
+        run: |
+          python -m unittest \
+            sourcecode/test_retry_suite.py \
+            sourcecode/test_agent_guards.py \
+            sourcecode/test_nova_v3_frozen.py \
+            sourcecode/test_router_config.py \
+            sourcecode/test_split_hygiene.py \
+            sourcecode/test_methods_and_gatekeeper.py -v
+
+      - name: Run Constitutional Z3 Gatekeeper audit
+        env:
+          PYTHONPATH: sourcecode
+        run: |
+          python sourcecode/nova_gatekeeper.py

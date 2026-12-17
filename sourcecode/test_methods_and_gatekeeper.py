@@ -7,6 +7,7 @@ import nova_dsl_pipeline as ndp
 from nova_autonomous_evolution import Z3GraphOfThoughtsEngine, run_sleep_phase_consolidation
 from nova_cli import UnifiedNovaCLI
 from nova_gatekeeper import ConstitutionalZ3Gatekeeper
+from nova_gsm8k_eval import verify_gsm8k_dsl
 from nova_semantic_verifier import DomainScopedZ3Verifier
 from nova_micro_llm import (
     MicroNovaConfig,
@@ -145,6 +146,21 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
         self.assertFalse(r_run_blocked["ok"])
         self.assertTrue(r_run_blocked["result"]["blocked_by_policy"])
 
+        # /solve auto-promotes fractional/percentage queries to Z3_REAL domain
+        with patch.object(cli, "solve_dsl_problem", return_value={"status": "VERIFIED", "solution": {"P": 60}, "dsl": "P == 60"}) as mock_solve:
+            r_frac = cli.handle_input("/solve A $80 jacket is discounted by 25%. Find P.")
+            self.assertEqual(r_frac["route"], "Z3_REAL")
+            mock_solve.assert_called_once_with("A $80 jacket is discounted by 25%. Find P.", use_real=True)
+
+            r_int = cli.handle_input("/solve X and Y sum to 10.")
+            self.assertEqual(r_int["route"], "Z3_INT")
+            self.assertEqual(mock_solve.call_args.kwargs["use_real"], False)
+
+        # Direct DSL solving in --no-llm mode
+        r_direct_dsl = cli.handle_input("/solve VARS: X, Y | X + Y == 10; X == Y + 2")
+        self.assertTrue(r_direct_dsl["ok"])
+        self.assertEqual(r_direct_dsl["result"]["solution"], {"X": 6, "Y": 4})
+
     def test_gatekeeper_optimize_and_safety_bounds(self) -> None:
         gk = ConstitutionalZ3Gatekeeper(max_resource_cap=100, min_var_bound=5, domain="int")
         res = gk.verify_and_solve("VARS: X, Y | X + Y <= 80; X >= 10 | MAXIMIZE: 2 * X + 7 * Y")
@@ -154,6 +170,54 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
 
         bad_obj = gk.verify_and_solve("VARS: X, Y | X + Y <= 80 | MAXIMIZE: __import__('os').system('id')")
         self.assertEqual(bad_obj["status"], "REJECTED_AST_SECURITY")
+
+    def test_gsm8k_multiline_latex_and_punctuation_repairs(self) -> None:
+        gk = ConstitutionalZ3Gatekeeper(max_resource_cap=100_000_000, min_var_bound=0, domain="real")
+
+        # 1. Trailing period & multiline VARS
+        raw_1 = "Plan: total.\nVARS:\nD, MC, C, ANS\n\nConstraints:\nD == 3 * $68;\nMC == 2 * $80;\nC == 6 * $55;\nANS == D + MC + C.\n\nFinal Answer: 694"
+        st1, ans1, _, _ = verify_gsm8k_dsl(raw_1, gk)
+        self.assertEqual(st1, "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(ans1, 694.0)
+
+        # 2. Numbered singular Constraint: without VARS header
+        raw_2 = "Constraint:\n1. A == 20 * 20/100;\n2. R == 20 - A;\n3. H == R - R * 25/100;\n4. ANS == H / 20 * 100;\nANS: 60"
+        st2, ans2, _, _ = verify_gsm8k_dsl(raw_2, gk)
+        self.assertEqual(st2, "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(ans2, 60.0)
+
+        # 3. LaTeX fractions & multiplication (including )(, )V, and 80,000 commas)
+        raw_3 = r"VARS: V, ANS" + "\n" + r"CONSTRAINTS: V == 5 + \((\frac{1}{3}V + 2) \times \frac{1}{2}\); ANS == V"
+        st3, ans3, _, _ = verify_gsm8k_dsl(raw_3, gk)
+        self.assertEqual(st3, "VERIFIED_UNIQUE_SAFE")
+        self.assertAlmostEqual(ans3, 7.2, places=3)
+
+        # 4. Prose 'Constraints:' + 'ANS: Let's...' before final VARS:/CONSTRAINTS: block
+        raw_4 = (
+            "Plan:\nConstraints:\n1. Morning feed: Total = 15 cups.\n"
+            "ANS: Let's compute.\nVARS: Total_Cups, ANS\nCONSTRAINTS: Total_Cups == 15 + 25; ANS == 60 - Total_Cups\nFinal Answer: 20"
+        )
+        st4, ans4, _, _ = verify_gsm8k_dsl(raw_4, gk)
+        self.assertEqual(st4, "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(ans4, 20.0)
+
+        # 5. Unused declared variable stays flagged as ambiguous so Z3 retry can supply missing equations
+        raw_5 = "VARS: W_orange, W_pineapple, W_final\nCONSTRAINTS: W_orange == 10 * (2/3); W_pineapple == 15 * (3/5); ANS == W_orange + W_pineapple - 1"
+        st5, ans5, _, _ = verify_gsm8k_dsl(raw_5, gk)
+        self.assertEqual(st5, "FLAGGED_AMBIGUOUS_LOOPHOLE")
+        self.assertIsNone(ans5)
+
+        # 6. LaTeX \text{ANS}, \[...\], \geq, thousands commas, and percentage literals
+        raw_6 = r"VARS: \( x, \text{ANS} \)" + "\n" + r"CONSTRAINTS:" + "\n" + r"\[ x == 80,000 * 25% \]" + "\n" + r"\[ \text{ANS} = x \]"
+        st6, ans6, _, _ = verify_gsm8k_dsl(raw_6, gk)
+        self.assertEqual(st6, "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(ans6, 20000.0)
+
+        # 7. Constraint: before VARS: with explicit ANS: S binding
+        raw_7 = "Constraint: S == 4 * 2\nVARS: S\nANS: S"
+        st7, ans7, _, _ = verify_gsm8k_dsl(raw_7, gk)
+        self.assertEqual(st7, "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(ans7, 8.0)
 
 
 class UnifiedPipelineEscalationTests(unittest.TestCase):

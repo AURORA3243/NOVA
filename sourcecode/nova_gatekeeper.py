@@ -29,22 +29,31 @@ class ConstitutionalZ3Gatekeeper:
     def parse_dsl(self, dsl_text: str) -> Tuple[bool, str, List[str], List[str]]:
         """Extracts VARS and CONSTRAINTS from either single-line (|) or multi-line DSL."""
         clean = dsl_text.strip()
-        
-        # Support both "VARS: X, Y | X + Y == 10" and "VARS: X, Y \n CONSTRAINTS: X + Y == 10"
-        var_match = re.search(r"VARS\s*:\s*([A-Za-z0-9_,\s]+?)(?:\||CONSTRAINTS\s*:|\n|$)", clean)
-        if not var_match:
-            return False, "Missing or malformed 'VARS:' declaration.", [], []
 
-        raw_vars = [v.strip() for v in var_match.group(1).split(",") if v.strip()]
+        # Support "VARS: X, Y | ...", "VARS: X, Y \n CONSTRAINTS: ...", and prose before final "VARS:"
+        var_matches = list(
+            re.finditer(
+                r"\bVARS\s*:\s*([A-Za-z0-9_,\s]+?)(?:\||CONSTRAINTS?\s*:|$)",
+                clean,
+                flags=re.IGNORECASE,
+            )
+        )
+        if not var_matches:
+            return False, "Missing or malformed 'VARS:' declaration.", [], []
+        var_match = var_matches[-1]
+        tail_after_vars = clean[var_match.start() :]
+
+        raw_vars = [v.strip() for v in re.split(r"[,\n]+", var_match.group(1)) if v.strip()]
         if not raw_vars or not all(re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", v) for v in raw_vars):
             return False, f"Invalid variable identifiers: {raw_vars}", [], []
 
-        # Extract constraints portion (stopping before optional MINIMIZE:/MAXIMIZE: directives)
-        if "|" in clean:
-            constraint_part = clean.split("|", 1)[1]
-            constraint_part = re.sub(r"^\s*CONSTRAINTS\s*:\s*", "", constraint_part)
-        elif "CONSTRAINTS" in clean:
-            constraint_part = re.split(r"CONSTRAINTS\s*:\s*", clean, maxsplit=1)[1]
+        # Extract constraints portion following the final VARS declaration
+        if "|" in tail_after_vars:
+            constraint_part = tail_after_vars.split("|", 1)[1]
+            constraint_part = re.sub(r"^\s*CONSTRAINTS?\s*:\s*", "", constraint_part, flags=re.IGNORECASE)
+        elif re.search(r"\bCONSTRAINTS?\s*:", tail_after_vars, flags=re.IGNORECASE):
+            cons_splits = re.split(r"\bCONSTRAINTS?\s*:\s*", tail_after_vars, flags=re.IGNORECASE)
+            constraint_part = cons_splits[-1]
         else:
             return False, "Missing '|' or 'CONSTRAINTS:' delimiter.", [], []
 
@@ -54,7 +63,11 @@ class ConstitutionalZ3Gatekeeper:
             maxsplit=1,
             flags=re.IGNORECASE,
         )[0]
-        raw_constraints = [c.strip() for c in re.split(r"[;\n]", constraint_part) if c.strip()]
+        raw_constraints = []
+        for c in re.split(r"[;\n]+", constraint_part):
+            c = re.sub(r"^\s*\d+[\.\)]\s+", "", c.strip()).rstrip(".").strip()
+            if c:
+                raw_constraints.append(c)
         if not raw_constraints:
             return False, "No constraints provided.", [], []
 
@@ -80,7 +93,7 @@ class ConstitutionalZ3Gatekeeper:
             if isinstance(node.value, bool):
                 raise ValueError(f"Boolean constant not allowed: {node.value}")
             if isinstance(node.value, int):
-                return node.value
+                return RealVal(node.value) if real_mode else node.value
             if isinstance(node.value, float) and real_mode:
                 return RealVal(str(node.value))
             raise ValueError(f"Only integer{'/float' if real_mode else ''} constants allowed, got: {node.value}")
@@ -263,9 +276,9 @@ class ConstitutionalZ3Gatekeeper:
 
         # Extract initial verified model M_1
         model = solver.model()
+        raw_model_vals = {name: model[z3_vars[name]] for name in var_names}
         solution: Dict[str, Any] = {}
-        for name in var_names:
-            val = model[z3_vars[name]]
+        for name, val in raw_model_vals.items():
             if real_mode:
                 frac = val.as_fraction()
                 solution[name] = int(frac) if frac.denominator == 1 else round(float(frac), 6)
@@ -276,8 +289,8 @@ class ConstitutionalZ3Gatekeeper:
         if require_unique:
             solver.push()
             negated_model = Or([
-                z3_vars[name] != (RealVal(str(val)) if real_mode else val)
-                for name, val in solution.items()
+                z3_vars[name] != raw_model_vals[name]
+                for name in var_names
             ])
             solver.add(negated_model)
             has_alternate = (solver.check() == sat)

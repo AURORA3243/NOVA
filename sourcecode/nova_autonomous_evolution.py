@@ -1,3 +1,4 @@
+import contextlib
 import re
 import sqlite3
 import time
@@ -121,20 +122,38 @@ class Z3GraphOfThoughtsEngine:
     @staticmethod
     def _normalize_syntax(dsl_text: str) -> str:
         clean = (dsl_text or "").strip()
+        # Strip LaTeX wrappers, operators, thousands commas, and currency symbols
+        clean = clean.replace("\\left", "").replace("\\right", "")
+        clean = re.sub(r"\\text\{([A-Za-z0-9_\s]+)\}", lambda m: m.group(1).strip().replace(" ", "_"), clean)
+        clean = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"((\1) / (\2))", clean)
+        clean = clean.replace("\\times", "*").replace("\\cdot", "*").replace("\\div", "/")
+        clean = clean.replace("\\geq", ">=").replace("\\leq", "<=").replace("\\neq", "!=")
+        clean = clean.replace("×", "*").replace("÷", "/").replace("≥", ">=").replace("≤", "<=").replace("≠", "!=").replace("−", "-")
+        clean = clean.replace("\\(", "").replace("\\)", "").replace("\\[", "").replace("\\]", "")
+        clean = re.sub(r"\$(?=\d)", "", clean)
+        # Strip thousands separators in numbers (e.g., 80,000 -> 80000) without touching CSV lists
+        clean = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", clean)
+        # Convert percentage literals (e.g., 25% -> (25 / 100)) without touching modulo (a % b)
+        clean = re.sub(r"(\d+(?:\.\d+)?)\s*%(?=\s*(?:[+\-*/);,\n=<>]|$))", r"(\1 / 100)", clean)
         clean = re.sub(r"([A-Za-z0-9_]+)\s*>>\s*([A-Za-z0-9_]+)", r"\1 > 0", clean)
         clean = re.sub(r"([A-Za-z0-9_]+)\s*<<\s*([A-Za-z0-9_]+)", r"\1 < \2", clean)
         # Convert lone '=' to '==' without touching <=, >=, !=, ==
         clean = re.sub(r"(?<![<>=!])=(?!=)", "==", clean)
-        # Convert implicit multiplication like 2X -> 2 * X
-        clean = re.sub(r"(?<![\w.])(\d+)([A-Za-z_]\w*)", r"\1 * \2", clean)
-        # Normalize comma-separated clauses inside CONSTRAINTS (while preserving commas in VARS)
-        if "CONSTRAINTS:" in clean:
-            head, tail = clean.split("CONSTRAINTS:", 1)
-            tail = re.sub(r"\s*,\s*", "; ", tail.strip())
-            clean = f"{head.rstrip()} CONSTRAINTS: {tail}" if "|" in head else f"{head.rstrip()}\nCONSTRAINTS: {tail}"
+        # Convert implicit multiplication: 2X, 2(, )X, )(
+        clean = re.sub(r"(?<![\w.])(\d+(?:\.\d+)?)([A-Za-z_]\w*)", r"\1 * \2", clean)
+        clean = re.sub(r"(?<![\w.])(\d+(?:\.\d+)?)\(", r"\1 * (", clean)
+        clean = re.sub(r"\)([A-Za-z_]\w*)", r") * \1", clean)
+        clean = clean.replace(")(", ") * (")
+        # Normalize comma-separated clauses and trailing periods inside CONSTRAINTS (preserving VARS)
+        c_split = re.split(r"\bCONSTRAINTS?\s*:", clean, maxsplit=1, flags=re.IGNORECASE)
+        if len(c_split) == 2:
+            head, tail = c_split[0], c_split[1]
+            tail_lines = [re.sub(r"^\s*\d+[\.\)]\s+", "", ln.strip()).rstrip(".").strip() for ln in re.split(r"[;\n]+", tail) if ln.strip()]
+            tail_norm = "; ".join(re.sub(r"\s*,\s*", "; ", ln) for ln in tail_lines if ln)
+            clean = f"{head.rstrip()} CONSTRAINTS: {tail_norm}" if "|" in head else f"{head.rstrip()}\nCONSTRAINTS: {tail_norm}"
         elif "|" in clean:
             head, tail = clean.split("|", 1)
-            tail = re.sub(r"\s*,\s*", "; ", tail.strip())
+            tail = re.sub(r"\s*,\s*", "; ", tail.strip().rstrip("."))
             clean = f"{head.rstrip()} | {tail}"
         return clean
 
@@ -310,25 +329,25 @@ class Z3GraphOfThoughtsEngine:
 def log_verified_breakthrough_to_sqlite(prompt: str, verified_dsl: str, solution: Dict[str, int]):
     if not DB_PATH.exists():
         return
-    with sqlite3.connect(DB_PATH) as conn:
-        cols = [
-            r[1]
-            for r in conn.execute("PRAGMA table_info(verified_dsl_replay)").fetchall()
-            if r[1] not in ("id", "created_at", "timestamp")
-        ]
-        if len(cols) >= 3:
-            col_str = ", ".join(cols[:3])
-            conn.execute(
-                f"INSERT OR IGNORE INTO verified_dsl_replay ({col_str}) VALUES (?, ?, ?)",
-                (prompt, verified_dsl, str(solution)),
-            )
-        elif len(cols) == 2:
-            col_str = ", ".join(cols[:2])
-            conn.execute(
-                f"INSERT OR IGNORE INTO verified_dsl_replay ({col_str}) VALUES (?, ?)",
-                (prompt, verified_dsl),
-            )
-        conn.commit()
+    with contextlib.closing(sqlite3.connect(DB_PATH)) as conn:
+        with conn:
+            cols = [
+                r[1]
+                for r in conn.execute("PRAGMA table_info(verified_dsl_replay)").fetchall()
+                if r[1] not in ("id", "created_at", "timestamp")
+            ]
+            if len(cols) >= 3:
+                col_str = ", ".join(cols[:3])
+                conn.execute(
+                    f"INSERT OR IGNORE INTO verified_dsl_replay ({col_str}) VALUES (?, ?, ?)",
+                    (prompt, verified_dsl, str(solution)),
+                )
+            elif len(cols) == 2:
+                col_str = ", ".join(cols[:2])
+                conn.execute(
+                    f"INSERT OR IGNORE INTO verified_dsl_replay ({col_str}) VALUES (?, ?)",
+                    (prompt, verified_dsl),
+                )
 
 
 def run_sleep_phase_consolidation(
@@ -348,7 +367,7 @@ def run_sleep_phase_consolidation(
     if not DB_PATH.exists():
         return {"ok": False, "reason": "DB_PATH not found", "samples": 0}
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with contextlib.closing(sqlite3.connect(DB_PATH)) as conn:
         rows = conn.execute(
             "SELECT prompt, dsl_target FROM verified_dsl_replay ORDER BY id DESC LIMIT ?",
             (max_samples * 2,),
