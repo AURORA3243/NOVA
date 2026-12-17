@@ -3,7 +3,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any
-from z3 import Int, Solver, sat, unsat, unknown, Or
+from z3 import Int, Real, RealVal, Solver, sat, unsat, unknown, Or
 
 
 TOKEN_SPEC = [
@@ -12,7 +12,7 @@ TOKEN_SPEC = [
     ("ID", r"[A-Za-z_][A-Za-z0-9_]*"),
     ("OP_COMP", r"==|!=|<=|>=|<|>"),
     ("OP_ADD", r"[+\-]"),
-    ("OP_MUL", r"[*%]"),
+    ("OP_MUL", r"[*/%]"),
     ("LPAREN", r"\("),
     ("RPAREN", r"\)"),
     ("SKIP", r"[ \t]+"),
@@ -27,10 +27,11 @@ class Token:
 
 
 class RecursiveDescentDSLParser:
-    def __init__(self, tokens: List[Token], z3_vars: Dict[str, Any]):
+    def __init__(self, tokens: List[Token], z3_vars: Dict[str, Any], real_mode: bool = False):
         self.tokens = tokens
         self.pos = 0
         self.z3_vars = z3_vars
+        self.real_mode = real_mode
 
     @classmethod
     def tokenize(cls, text: str) -> List[Token]:
@@ -96,7 +97,14 @@ class RecursiveDescentDSLParser:
         while self.peek() and self.peek().kind == "OP_MUL":
             op = self.consume("OP_MUL").value
             right = self.parse_factor()
-            node = (node * right) if op == "*" else (node % right)
+            if op == "*":
+                node = node * right
+            elif op == "/":
+                node = node / right
+            else:
+                if self.real_mode:
+                    raise SyntaxError("Modulo '%' is only valid in integer mode")
+                node = node % right
         return node
 
     def parse_factor(self) -> Any:
@@ -106,7 +114,8 @@ class RecursiveDescentDSLParser:
             operand = self.parse_factor()
             return -operand if sign == "-" else operand
         if tok and tok.kind == "FLOAT":
-            return float(self.consume("FLOAT").value)
+            val_str = self.consume("FLOAT").value
+            return RealVal(val_str) if self.real_mode else float(val_str)
         if tok and tok.kind == "NUMBER":
             return int(self.consume("NUMBER").value)
         if tok and tok.kind == "ID":
@@ -181,9 +190,11 @@ class SemanticBackTranslator:
         clean_p = re.sub(r"\b[A-Za-z_]\s*>\s*0\b", "", clean_p)
 
         expected_nums = set(re.findall(r"\b\d+\b", clean_p))
-        all_prompt_nums = set(re.findall(r"\b\d+\b", prompt))
+        all_prompt_nums = set(re.findall(r"\b\d+(?:\.\d+)?\b", prompt))
         low_p = prompt.lower()
         implied_word_nums = {"0", "1"}
+        if "%" in low_p or "percent" in low_p:
+            implied_word_nums.add("100")
         if any(w in low_p for w in ("twice", "double", "half")):
             implied_word_nums.add("2")
         if any(w in low_p for w in ("three times", "triple", "thrice", "one-third")):
@@ -194,7 +205,7 @@ class SemanticBackTranslator:
             implied_word_nums.add("5")
 
         dsl_joined = " ; ".join(non_trivial_eqs)
-        dsl_nums = set(re.findall(r"\b\d+\b", dsl_joined))
+        dsl_nums = set(re.findall(r"\b\d+(?:\.\d+)?\b", dsl_joined))
         hallucinated_nums = dsl_nums - (all_prompt_nums | implied_word_nums)
         if hallucinated_nums:
             return (
@@ -241,6 +252,9 @@ class DomainScopedZ3Verifier:
         "positive_int": lambda v: v > 0,
         "non_negative_int": lambda v: v >= 0,
         "signed_int": lambda v: None,
+        "positive_real": lambda v: v > 0,
+        "non_negative_real": lambda v: v >= 0,
+        "signed_real": lambda v: None,
     }
 
     def __init__(self, timeout_ms: int = 500):
@@ -300,19 +314,20 @@ class DomainScopedZ3Verifier:
         if inv_hint:
             return {"status": "SEMANTIC_MISTRANSLATION_CAUGHT", "reason": inv_hint, "solution": None}
 
-        z3_vars = {name: Int(name) for name in var_names}
+        is_real = domain.endswith("_real")
+        z3_vars = {name: (Real(name) if is_real else Int(name)) for name in var_names}
         parsed_constraints = []
 
         for expr_str in raw_exprs:
             try:
                 tokens = RecursiveDescentDSLParser.tokenize(expr_str)
-                parser = RecursiveDescentDSLParser(tokens, z3_vars)
+                parser = RecursiveDescentDSLParser(tokens, z3_vars, real_mode=is_real)
                 z3_c, _, _, _ = parser.parse_constraint()
                 parsed_constraints.append(z3_c)
             except Exception as e:
                 return {
                     "status": "DSL_PARSE_ERROR",
-                    "reason": f"Failed on '{expr_str}': {e}. Use integer multipliers (e.g. 4 * K == J).",
+                    "reason": f"Failed on '{expr_str}': {e}. Use integer/rational arithmetic.",
                     "solution": None,
                 }
 
@@ -341,16 +356,30 @@ class DomainScopedZ3Verifier:
             }
 
         model = solver.model()
-        sol = {name: model[z3_vars[name]].as_long() for name in var_names}
+        sol: Dict[str, Any] = {}
+        for name in var_names:
+            val = model[z3_vars[name]]
+            if is_real:
+                frac = val.as_fraction()
+                sol[name] = int(frac) if frac.denominator == 1 else round(float(frac), 6)
+            else:
+                sol[name] = val.as_long()
 
         if require_unique:
             solver.push()
-            solver.add(Or([z3_vars[name] != val for name, val in sol.items()]))
+            solver.add(Or([z3_vars[name] != (RealVal(str(val)) if is_real else val) for name, val in sol.items()]))
             alt_check = solver.check()
             alt_sol = None
             if alt_check == sat:
                 alt_m = solver.model()
-                alt_sol = {name: alt_m[z3_vars[name]].as_long() for name in var_names}
+                alt_sol = {}
+                for name in var_names:
+                    av = alt_m[z3_vars[name]]
+                    if is_real:
+                        af = av.as_fraction()
+                        alt_sol[name] = int(af) if af.denominator == 1 else round(float(af), 6)
+                    else:
+                        alt_sol[name] = av.as_long()
             solver.pop()
 
             if alt_check == sat:

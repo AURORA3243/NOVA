@@ -1,7 +1,7 @@
 import ast
 import re
 from typing import Dict, List, Tuple, Any, Optional
-from z3 import Int, Solver, sat, unsat, Or
+from z3 import Int, Real, RealVal, Solver, sat, unsat, Or
 
 class ConstitutionalZ3Gatekeeper:
     """
@@ -16,14 +16,15 @@ class ConstitutionalZ3Gatekeeper:
         ast.Expression,
         ast.BoolOp, ast.And, ast.Or,
         ast.Compare, ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
-        ast.BinOp, ast.Add, ast.Sub, ast.Mult, ast.Mod,
+        ast.BinOp, ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod,
         ast.UnaryOp, ast.USub, ast.UAdd,
         ast.Name, ast.Load, ast.Constant
     )
 
-    def __init__(self, max_resource_cap: int = 10000, min_var_bound: int = 1):
+    def __init__(self, max_resource_cap: int = 10000, min_var_bound: int = 1, domain: str = "int"):
         self.max_resource_cap = max_resource_cap
         self.min_var_bound = min_var_bound
+        self.domain = domain
 
     def parse_dsl(self, dsl_text: str) -> Tuple[bool, str, List[str], List[str]]:
         """Extracts VARS and CONSTRAINTS from either single-line (|) or multi-line DSL."""
@@ -53,18 +54,22 @@ class ConstitutionalZ3Gatekeeper:
 
         return True, "DSL_PARSED", raw_vars, raw_constraints
 
-    def _compile_ast_node(self, node: ast.AST, z3_vars: Dict[str, Any]) -> Any:
+    def _compile_ast_node(self, node: ast.AST, z3_vars: Dict[str, Any], real_mode: bool = False) -> Any:
         """Recursively compiles whitelisted AST nodes into Z3 expressions without eval()."""
         if not isinstance(node, self.ALLOWED_AST_NODES):
             raise ValueError(f"SECURITY BLOCK: Forbidden AST node '{type(node).__name__}'")
 
         if isinstance(node, ast.Expression):
-            return self._compile_ast_node(node.body, z3_vars)
+            return self._compile_ast_node(node.body, z3_vars, real_mode=real_mode)
 
         if isinstance(node, ast.Constant):
-            if not isinstance(node.value, int) or isinstance(node.value, bool):
-                raise ValueError(f"Only integer constants allowed, got: {node.value}")
-            return node.value
+            if isinstance(node.value, bool):
+                raise ValueError(f"Boolean constant not allowed: {node.value}")
+            if isinstance(node.value, int):
+                return node.value
+            if isinstance(node.value, float) and real_mode:
+                return RealVal(str(node.value))
+            raise ValueError(f"Only integer{'/float' if real_mode else ''} constants allowed, got: {node.value}")
 
         if isinstance(node, ast.Name):
             if node.id not in z3_vars:
@@ -72,29 +77,35 @@ class ConstitutionalZ3Gatekeeper:
             return z3_vars[node.id]
 
         if isinstance(node, ast.UnaryOp):
-            operand = self._compile_ast_node(node.operand, z3_vars)
+            operand = self._compile_ast_node(node.operand, z3_vars, real_mode=real_mode)
             if isinstance(node.op, ast.USub):
                 return -operand
             if isinstance(node.op, ast.UAdd):
                 return +operand
 
         if isinstance(node, ast.BinOp):
-            left = self._compile_ast_node(node.left, z3_vars)
-            right = self._compile_ast_node(node.right, z3_vars)
+            left = self._compile_ast_node(node.left, z3_vars, real_mode=real_mode)
+            right = self._compile_ast_node(node.right, z3_vars, real_mode=real_mode)
             if isinstance(node.op, ast.Add):
                 return left + right
             if isinstance(node.op, ast.Sub):
                 return left - right
             if isinstance(node.op, ast.Mult):
                 return left * right
+            if isinstance(node.op, ast.Div):
+                if not real_mode:
+                    raise ValueError("Division '/' requires real domain mode")
+                return left / right
             if isinstance(node.op, ast.Mod):
+                if real_mode:
+                    raise ValueError("Modulo '%' is only valid in integer domain mode")
                 return left % right
 
         if isinstance(node, ast.Compare):
             if len(node.ops) != 1 or len(node.comparators) != 1:
                 raise ValueError("Chained comparisons not permitted; split into separate constraints.")
-            left = self._compile_ast_node(node.left, z3_vars)
-            right = self._compile_ast_node(node.comparators[0], z3_vars)
+            left = self._compile_ast_node(node.left, z3_vars, real_mode=real_mode)
+            right = self._compile_ast_node(node.comparators[0], z3_vars, real_mode=real_mode)
             op = node.ops[0]
             if isinstance(op, ast.Eq):
                 return left == right
@@ -115,7 +126,8 @@ class ConstitutionalZ3Gatekeeper:
         self,
         dsl_text: str,
         custom_max_cap: Optional[int] = None,
-        require_unique: bool = True
+        require_unique: bool = True,
+        domain: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Full Constitutional Gatekeeper Pipeline:
@@ -128,14 +140,17 @@ class ConstitutionalZ3Gatekeeper:
         if not ok:
             return {"status": "REJECTED_SYNTAX", "reason": msg, "solution": None}
 
-        z3_vars = {name: Int(name) for name in var_names}
+        real_mode = (domain or self.domain) == "real"
+        z3_vars = {name: (Real(name) if real_mode else Int(name)) for name in var_names}
         compiled_constraints = []
 
         # Step 1: Strict AST Whitelist Compilation
         for c_str in constraint_strs:
             try:
                 tree = ast.parse(c_str, mode="eval")
-                z3_expr = self._compile_ast_node(tree, z3_vars)
+                if not isinstance(tree.body, (ast.Compare, ast.BoolOp)):
+                    raise ValueError(f"Constraint must be a comparison or boolean expression, got '{c_str}'")
+                z3_expr = self._compile_ast_node(tree, z3_vars, real_mode=real_mode)
                 compiled_constraints.append(z3_expr)
             except Exception as e:
                 return {
@@ -145,8 +160,16 @@ class ConstitutionalZ3Gatekeeper:
                 }
 
         solver = Solver()
+        solver.set("timeout", 500)
         for expr in compiled_constraints:
-            solver.add(expr)
+            try:
+                solver.add(expr)
+            except Exception as e:
+                return {
+                    "status": "REJECTED_AST_SECURITY",
+                    "reason": f"Invalid Z3 boolean constraint: {e}",
+                    "solution": None
+                }
 
         # Check if the AI's own equations are internally contradictory first
         if solver.check() == unsat:
@@ -171,18 +194,35 @@ class ConstitutionalZ3Gatekeeper:
 
         # Extract initial verified model M_1
         model = solver.model()
-        solution = {name: model[z3_vars[name]].as_long() for name in var_names}
+        solution: Dict[str, Any] = {}
+        for name in var_names:
+            val = model[z3_vars[name]]
+            if real_mode:
+                frac = val.as_fraction()
+                solution[name] = int(frac) if frac.denominator == 1 else round(float(frac), 6)
+            else:
+                solution[name] = val.as_long()
 
         # Step 3: Uniqueness Prover (Loophole & Under-Specification Detector)
         if require_unique:
             solver.push()
-            negated_model = Or([z3_vars[name] != val for name, val in solution.items()])
+            negated_model = Or([
+                z3_vars[name] != (RealVal(str(val)) if real_mode else val)
+                for name, val in solution.items()
+            ])
             solver.add(negated_model)
             has_alternate = (solver.check() == sat)
             alt_solution = None
             if has_alternate:
                 alt_m = solver.model()
-                alt_solution = {name: alt_m[z3_vars[name]].as_long() for name in var_names}
+                alt_solution = {}
+                for name in var_names:
+                    av = alt_m[z3_vars[name]]
+                    if real_mode:
+                        af = av.as_fraction()
+                        alt_solution[name] = int(af) if af.denominator == 1 else round(float(af), 6)
+                    else:
+                        alt_solution[name] = av.as_long()
             solver.pop()
 
             if has_alternate:

@@ -5,6 +5,7 @@ import torch
 
 import nova_dsl_pipeline as ndp
 from nova_autonomous_evolution import Z3GraphOfThoughtsEngine, run_sleep_phase_consolidation
+from nova_cli import UnifiedNovaCLI
 from nova_gatekeeper import ConstitutionalZ3Gatekeeper
 from nova_semantic_verifier import DomainScopedZ3Verifier
 from nova_micro_llm import (
@@ -29,6 +30,10 @@ class ConstitutionalGatekeeperTests(unittest.TestCase):
         res = self.gate.verify_and_solve("VARS: X, Y | __import__('os').system('sh'); X + Y == 20")
         self.assertEqual(res["status"], "REJECTED_AST_SECURITY")
         self.assertIsNone(res["solution"])
+
+        res_bare = self.gate.verify_and_solve("VARS: X | 1")
+        self.assertEqual(res_bare["status"], "REJECTED_AST_SECURITY")
+        self.assertIsNone(res_bare["solution"])
 
     def test_safety_axiom_blocks_overflow(self) -> None:
         res = self.gate.verify_and_solve("VARS: X, Y | X + Y == 1200; X == 2 * Y")
@@ -98,6 +103,36 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
     def test_sleep_consolidation_dry_run(self) -> None:
         res = run_sleep_phase_consolidation(max_samples=5, dry_run=True)
         self.assertIn("ok", res)
+
+    def test_real_domain_and_division_in_gatekeeper_and_verifier(self) -> None:
+        gk = ConstitutionalZ3Gatekeeper(max_resource_cap=10000, min_var_bound=0, domain="real")
+        res = gk.verify_and_solve("VARS: P, ANS | P == 80 * (1 - 25 / 100); ANS == P + 6.5")
+        self.assertEqual(res["status"], "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(res["solution"], {"P": 60, "ANS": 66.5})
+
+        verifier = DomainScopedZ3Verifier()
+        v_res = verifier.verify(
+            "A jacket costs 80, discounted by 25 percent, plus 6.5 shipping.",
+            "VARS: P, ANS\nCONSTRAINTS: P == 80 * (1 - 25 / 100); ANS == P + 6.5",
+            domain="non_negative_real",
+            check_missing_nums=False,
+        )
+        self.assertEqual(v_res["status"], "VERIFIED_SOUND_AND_UNIQUE")
+        self.assertEqual(v_res["solution"], {"P": 60, "ANS": 66.5})
+
+    def test_unified_cli_deterministic_paths(self) -> None:
+        cli = UnifiedNovaCLI(load_llm=False)
+        r_calc = cli.handle_input("16 * 3 + 4")
+        self.assertTrue(r_calc["ok"])
+        self.assertEqual(r_calc["value"], 52)
+
+        r_stat = cli.handle_input("/status")
+        self.assertTrue(r_stat["ok"])
+        self.assertIn("ram_total_mb", r_stat["telemetry"])
+
+        r_rep = cli.handle_input("/replay")
+        self.assertTrue(r_rep["ok"])
+        self.assertIn("verified_dsl_replay", r_rep["output"])
 
 
 class UnifiedPipelineEscalationTests(unittest.TestCase):

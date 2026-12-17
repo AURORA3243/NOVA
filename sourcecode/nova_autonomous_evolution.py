@@ -91,10 +91,14 @@ class Z3GraphOfThoughtsEngine:
         verifier: Optional[DomainScopedZ3Verifier] = None,
         gatekeeper: Optional[ConstitutionalZ3Gatekeeper] = None,
         check_missing_nums: bool = True,
+        domain: str = "positive_int",
     ):
+        self.domain = domain
+        gk_domain = "real" if domain.endswith("_real") else "int"
+        min_bound = 0 if domain.startswith("non_negative") else 1
         self.verifier = verifier or DomainScopedZ3Verifier()
         self.gatekeeper = gatekeeper or ConstitutionalZ3Gatekeeper(
-            max_resource_cap=1_000_000, min_var_bound=1
+            max_resource_cap=1_000_000, min_var_bound=min_bound, domain=gk_domain
         )
         self.check_missing_nums = check_missing_nums
 
@@ -220,7 +224,9 @@ class Z3GraphOfThoughtsEngine:
         return branches
 
     def _verify_candidate(self, prompt: str, cand_dsl: str) -> Dict:
-        res = self.verifier.verify(prompt, cand_dsl, check_missing_nums=self.check_missing_nums)
+        res = self.verifier.verify(
+            prompt, cand_dsl, domain=self.domain, check_missing_nums=self.check_missing_nums
+        )
         if res.get("status") != "VERIFIED_SOUND_AND_UNIQUE":
             return res
         # Second-line Constitutional AST + safety bounds audit (no eval)
