@@ -46,23 +46,37 @@ NOVA-3 is a local neuro-symbolic reasoning engine, hardened personal-agent stack
 All metrics below include exact denominators and were observed directly in runs on the local RTX 3050 workstation:
 
 ### 1. Blind Zero-Leakage Structural Holdout ($N=50$, Pure Z3 Gate, No Prompt-Total Heuristics)
-Evaluated via [`nova_blind_holdout_eval.py`](sourcecode/nova_blind_holdout_eval.py) across 5 structural families never used in `v2`/`v3` LoRA training (4-variable systems, additive chains, combined subsum clauses, GSM8K-style distractors, and pairwise systems without a grand total), using AST-whitelisted pure Z3 checks (syntax, positivity, `sat`, uniqueness):
+Evaluated via [`nova_blind_holdout_eval.py`](sourcecode/nova_blind_holdout_eval.py) across 5 structural families never used in `v2`/`v3` LoRA training (4-variable systems, additive chains, combined subsum clauses, GSM8K-style distractors, and pairwise systems without a grand total) at `max_new_tokens=110` (avoiding 4-variable equation truncation):
 
 | Configuration ($N=50$ Blind Holdout) | Correct | 95% Wilson CI | Verified-but-Wrong | Abstained / Unparsed |
 | :--- | :---: | :---: | :---: | :---: |
 | **1. Raw `0.5B` Prose (Unverified)** | `0/50` (`0.0%`) | `[0.0%, 7.1%]` | `4/50` (`8.0%`) | `46/50` (`92.0%`) |
-| **2. `0.5B` Base 1-Shot + Pure Z3** | **`40/50` (`80.0%`)** | **`[67.0%, 88.8%]`** | `2/50` (`4.0%`) | `8/50` (`16.0%`) |
-| **3. `0.5B` Narrow LoRA `v2` + Pure Z3** | `5/50` (`10.0%`) | `[4.3%, 21.4%]` | `10/50` (`20.0%`) | `35/50` (`70.0%`) |
-| **4. `0.5B` Diverse LoRA `v3` + Pure Z3** | `38/50` (`76.0%`) | `[62.6%, 85.7%]` | `3/50` (`6.0%`) | `9/50` (`18.0%`) |
-| **5. `1.5B` Split-VRAM 1-Shot + Pure Z3** | **`40/50` (`80.0%`)** | **`[67.0%, 88.8%]`** | `2/50` (`4.0%`) | `8/50` (`16.0%`) |
+| **2. `0.5B` Base 1-Shot + Pure Z3** | **`50/50` (`100.0%`)** | **`[92.9%, 100.0%]`** | `0/50` (`0.0%`) | `0/50` (`0.0%`) |
+| **3. `0.5B` Narrow LoRA `v2` + Pure Z3** | `8/50` (`16.0%`) | `[8.3%, 28.5%]` | `10/50` (`20.0%`) | `32/50` (`64.0%`) |
+| **4. `0.5B` Diverse LoRA `v3` + Pure Z3** | `48/50` (`96.0%`) | `[86.5%, 98.9%]` | `1/50` (`2.0%`) | `1/50` (`2.0%`) |
+| **5. `1.5B` Split-VRAM 1-Shot + Pure Z3** | `49/50` (`98.0%`) | `[89.5%, 99.6%]` | `0/50` (`0.0%`) | `1/50` (`2.0%`) |
+| **6. Full Stack (`LoRA v3` + GoT + `1.5B` Teacher)** | **`50/50` (`100.0%`)** | **`[92.9%, 100.0%]`** | `0/50` (`0.0%`) | `0/50` (`0.0%`) |
 
-### 2. MicroNovaLLM 2-Hop Causal Shift ($N=50$ Blind Integer Stress Test)
-Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`, 869,504 parameters):
-- **Stateful KV + 2-Hop Cache Max Logit Diff:** `7.63e-06`
+*(Note: With the general `HALLUCINATED_CONSTANT` guard in [`nova_semantic_verifier.py`](sourcecode/nova_semantic_verifier.py) and `Z3GraphOfThoughtsEngine` escalation, the Full Stack catches prompt-example leakage on `LoRA v3` and recovers both remaining misses with `0/50` verified-but-wrong errors.)*
+
+### 2. Methods A, B, C, D Blueprint Evaluation on Narrow `LoRA v2` ($N=60$)
+Evaluated via [`nova_autonomous_evolution.py`](sourcecode/nova_autonomous_evolution.py) on the broken narrow `0.5B` `LoRA v2` baseline (`181.02s` total):
+
+| Configuration on Narrow `0.5B` LoRA `v2` | Verified Accuracy ($N=60$) | 95% Wilson CI | Verified-but-Wrong |
+| :--- | :---: | :---: | :---: |
+| **Method A Alone (Single-Pass Greedy + Z3)** | `17/60` (`28.3%`) | `[18.5%, 40.8%]` | `0/60` (`0.0%`) |
+| **Method A + B (KV-Cached Contrastive DoLa `L24 - 0.35*L12`)** | `16/60` (`26.7%`) | `[17.1%, 39.0%]` | `1/60` (`1.7%`) |
+| **Method A + C (GoT Z3 DAG Backtracking)** | **`43/60` (`71.7%`)** | **`[59.2%, 81.5%]`** | **`0/60` (`0.0%`)** |
+
+- **Method C Recovery Breakdown (Logged to SQLite `verified_dsl_replay` via Method D):** `Node_2_Multiplier_Direction_Backtrack` (`+14`), `Node_4_Joint_Constraint_Backtrack` (`+12`), and `Node_1_Syntax_And_Header_Repair` (`+5`).
+
+### 3. MicroNovaLLM 2-Hop Causal Shift ($N=50$ Blind Integer Stress Test)
+Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`, 935,040 parameters with symmetric 2-hop Q/K shift):
+- **Stateful KV + 2-Hop Cache Max Logit Diff:** `1.91e-05`
 - **50-Problem Blind Stress Test:** `49/50` (`98.0%`) Z3 exact match
 
-### 3. Live Regression, Gatekeeper, Sandbox & Unit Suites
-- **Deterministic Unit Suites (`unittest` across 6 test modules):** `40/40` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
+### 4. Live Regression, Gatekeeper, Sandbox & Unit Suites
+- **Deterministic Unit Suites (`unittest` across 6 test modules):** `42/42` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
 - **Live CUDA Regression Suite ([`nova_regression_suite.py`](sourcecode/nova_regression_suite.py)):** `5/5` (`100.0%`) passing (multi-fact state recall, router scope separation, context-linked follow-up, Z3 3-variable sum, Z3 fraction problem).
 - **Constitutional Z3 Gatekeeper Audit ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Verified valid pass, AST injection block (`__import__`), capacity overflow block, and ambiguity loophole detection.
 - **Live `bwrap` Isolation Probe:** Confirmed `~/.bashrc` hidden under `--tmpfs /home` (`bashrc_exists: False`) and network blocked under `--unshare-net` (`OSError`).

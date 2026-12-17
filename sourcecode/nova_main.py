@@ -349,7 +349,7 @@ class NovaMainSystem:
             with torch.no_grad():
                 out_ids = self.model.generate(
                     **inputs,
-                    max_new_tokens=96,
+                    max_new_tokens=110,
                     do_sample=False,
                     eos_token_id=self.tokenizer.eos_token_id,
                     pad_token_id=self.tokenizer.eos_token_id,

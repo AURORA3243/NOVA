@@ -128,8 +128,8 @@ def apply_rope(
 # =====================================================================
 class GroupedQueryAttention(nn.Module):
     """
-    2-Hop Causal Shift:
-    - Query encodes (x[t], x[t-1]) -> distinguishes '+' from '==' before a digit.
+    Symmetric 2-Hop Causal Shift:
+    - Query encodes (x[t], x[t-1], x[t-2]) -> distinguishes '== 10' from '+ 10' (prevents 104 -> 10 truncation).
     - Key encodes (x[t], x[t-1], x[t-2]) -> disambiguates 'sum 126' vs 'plus 16'.
     """
 
@@ -147,6 +147,7 @@ class GroupedQueryAttention(nn.Module):
 
         # 2-Hop Causal Shift Projections (Hardware Induction Fix)
         self.q_prev_proj = nn.Linear(cfg.dim, cfg.n_heads * self.head_dim, bias=False)
+        self.q_prev2_proj = nn.Linear(cfg.dim, cfg.n_heads * self.head_dim, bias=False)
         self.k_prev_proj = nn.Linear(cfg.dim, cfg.n_kv_heads * self.head_dim, bias=False)
         self.k_prev2_proj = nn.Linear(cfg.dim, cfg.n_kv_heads * self.head_dim, bias=False)
 
@@ -194,7 +195,7 @@ class GroupedQueryAttention(nn.Module):
                 x_prev2 = z1
 
         # Compute Q, K, V before updating stateful prev_x caches to avoid in-place aliasing
-        q = (self.q_proj(x) + self.q_prev_proj(x_prev1)).view(
+        q = (self.q_proj(x) + self.q_prev_proj(x_prev1) + self.q_prev2_proj(x_prev2)).view(
             bsz, seq_len, self.n_heads, self.head_dim
         ).transpose(1, 2)
         k = (self.k_proj(x) + self.k_prev_proj(x_prev1) + self.k_prev2_proj(x_prev2)).view(

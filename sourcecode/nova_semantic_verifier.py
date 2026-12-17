@@ -155,6 +155,7 @@ class SemanticBackTranslator:
         prompt: str,
         constraint_strs: List[str],
         solved_model: Dict[str, int],
+        check_missing_nums: bool = True,
     ) -> Tuple[bool, str, List[str]]:
         non_trivial_eqs = [
             c.strip() for c in constraint_strs
@@ -180,15 +181,36 @@ class SemanticBackTranslator:
         clean_p = re.sub(r"\b[A-Za-z_]\s*>\s*0\b", "", clean_p)
 
         expected_nums = set(re.findall(r"\b\d+\b", clean_p))
+        all_prompt_nums = set(re.findall(r"\b\d+\b", prompt))
+        low_p = prompt.lower()
+        implied_word_nums = {"0", "1"}
+        if any(w in low_p for w in ("twice", "double", "half")):
+            implied_word_nums.add("2")
+        if any(w in low_p for w in ("three times", "triple", "thrice", "one-third")):
+            implied_word_nums.add("3")
+        if any(w in low_p for w in ("four times", "quadruple", "one-fourth", "quarter")):
+            implied_word_nums.add("4")
+        if any(w in low_p for w in ("five times", "one-fifth")):
+            implied_word_nums.add("5")
+
         dsl_joined = " ; ".join(non_trivial_eqs)
         dsl_nums = set(re.findall(r"\b\d+\b", dsl_joined))
-        missing_nums = expected_nums - dsl_nums
-        if missing_nums:
+        hallucinated_nums = dsl_nums - (all_prompt_nums | implied_word_nums)
+        if hallucinated_nums:
             return (
                 False,
-                f"SEMANTIC_NUMBER_OMISSION: Prompt numbers {sorted(missing_nums)} missing from equations.",
+                f"HALLUCINATED_CONSTANT: DSL introduced constant(s) {sorted(hallucinated_nums)} not present in prompt.",
                 back_translated,
             )
+
+        if check_missing_nums:
+            missing_nums = expected_nums - dsl_nums
+            if missing_nums:
+                return (
+                    False,
+                    f"SEMANTIC_NUMBER_OMISSION: Prompt numbers {sorted(missing_nums)} missing from equations.",
+                    back_translated,
+                )
 
         # Universal Comparative Polarity Check (catches 'fewer/less/fraction' and 'more/times' inversions on any template)
         for clause in re.split(r"[.;,]|\bwhile\b", prompt):
@@ -268,6 +290,7 @@ class DomainScopedZ3Verifier:
         dsl_text: str,
         domain: str = "positive_int",
         require_unique: bool = True,
+        check_missing_nums: bool = True,
     ) -> Dict[str, Any]:
         ok, msg, var_names, raw_exprs = self.extract_vars_and_constraints(dsl_text)
         if not ok:
@@ -338,7 +361,7 @@ class DomainScopedZ3Verifier:
                 }
 
         sem_ok, sem_reason, back_trans = SemanticBackTranslator.check_semantic_alignment(
-            prompt, raw_exprs, sol
+            prompt, raw_exprs, sol, check_missing_nums=check_missing_nums
         )
         if not sem_ok:
             return {

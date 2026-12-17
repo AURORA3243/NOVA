@@ -4,8 +4,9 @@ from unittest.mock import patch
 import torch
 
 import nova_dsl_pipeline as ndp
-from nova_autonomous_evolution import Z3GraphOfThoughtsEngine
+from nova_autonomous_evolution import Z3GraphOfThoughtsEngine, run_sleep_phase_consolidation
 from nova_gatekeeper import ConstitutionalZ3Gatekeeper
+from nova_semantic_verifier import DomainScopedZ3Verifier
 from nova_micro_llm import (
     MicroNovaConfig,
     MicroNovaLLM,
@@ -76,6 +77,27 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
         res = self.got.solve_with_dag_backtracking(prompt, bad_dsl)
         self.assertEqual(res["status"], "VERIFIED")
         self.assertEqual(res["solution"], {"X": 40, "Y": 20})
+
+    def test_hallucinated_constant_blocked_by_semantic_verifier(self) -> None:
+        verifier = DomainScopedZ3Verifier()
+        prompt = (
+            "During a 24-hour benchmark across 3 data centers, three positive workers M, N, and K "
+            "(M > 0, N > 0, K > 0) completed 197 tickets altogether. N completed three times as many "
+            "tickets as M, and K completed 13 fewer tickets than N. Find M, N, and K."
+        )
+        leaked_dsl = "VARS: M, N, K\nCONSTRAINTS: M > 0; N > 0; K > 0; M + N + K == 50; N == 3 * M; K == N - 13"
+        res = verifier.verify(prompt, leaked_dsl, check_missing_nums=False)
+        self.assertEqual(res["status"], "SEMANTIC_MISTRANSLATION_CAUGHT")
+        self.assertIn("HALLUCINATED_CONSTANT", res["reason"])
+
+        good_dsl = "VARS: M, N, K\nCONSTRAINTS: M > 0; N > 0; K > 0; M + N + K == 197; N == 3 * M; K == N - 13"
+        res_ok = verifier.verify(prompt, good_dsl, check_missing_nums=False)
+        self.assertEqual(res_ok["status"], "VERIFIED_SOUND_AND_UNIQUE")
+        self.assertEqual(res_ok["solution"], {"M": 30, "N": 90, "K": 77})
+
+    def test_sleep_consolidation_dry_run(self) -> None:
+        res = run_sleep_phase_consolidation(max_samples=5, dry_run=True)
+        self.assertIn("ok", res)
 
 
 class UnifiedPipelineEscalationTests(unittest.TestCase):

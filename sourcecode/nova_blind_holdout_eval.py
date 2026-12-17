@@ -13,6 +13,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from z3 import Int, Or, Solver, sat
 
 from nova_ablation_ladder import MODEL_ID, WEIGHTS_DIR, DSL_SYSTEM_PROMPT
+from nova_autonomous_evolution import Z3GraphOfThoughtsEngine
 from nova_gpu_brain import NovaSmartEngine
 from nova_micro_llm import _ast_to_z3_expr
 
@@ -232,6 +233,7 @@ def run_blind_evaluation():
         "3. 0.5B Narrow LoRA v2 + Pure Z3": {"correct": 0, "wrong_math": 0, "abstain": 0},
         "4. 0.5B Diverse LoRA v3 + Pure Z3": {"correct": 0, "wrong_math": 0, "abstain": 0},
         "5. 1.5B Split-VRAM 1-Shot + Pure Z3": {"correct": 0, "wrong_math": 0, "abstain": 0},
+        "6. Full Stack (LoRA v3+GoT+1.5B)": {"correct": 0, "wrong_math": 0, "abstain": 0},
     }
 
     # Build formatted prompt lists
@@ -269,7 +271,7 @@ def run_blind_evaluation():
 
         print("[2/5] Running Batched 0.5B Base 1-Shot + Pure Z3 (N=50)...", flush=True)
         t_step = time.perf_counter()
-        os_outs = batch_generate(model, tokenizer, oneshot_prompts, max_new_tokens=64, device=device)
+        os_outs = batch_generate(model, tokenizer, oneshot_prompts, max_new_tokens=110, device=device)
         for (_, _, gt), dsl in zip(holdout, os_outs):
             st, sol = verify_pure_z3_no_prompt_heuristics(dsl)
             if st == "VERIFIED_UNIQUE":
@@ -278,11 +280,14 @@ def run_blind_evaluation():
                 stats["2. 0.5B Base 1-Shot + Pure Z3"]["abstain"] += 1
         print(f"      -> Done in {time.perf_counter() - t_step:.1f}s!")
 
+    v3_outs: List[str] = []
     for idx, (adapter_name, key) in enumerate([("lora_v2", "3. 0.5B Narrow LoRA v2 + Pure Z3"), ("lora_v3", "4. 0.5B Diverse LoRA v3 + Pure Z3")], 3):
         print(f"[{idx}/5] Running Batched {key} (N=50)...", flush=True)
         t_step = time.perf_counter()
         model.set_adapter(adapter_name)
-        l_outs = batch_generate(model, tokenizer, lora_prompts, max_new_tokens=64, device=device)
+        l_outs = batch_generate(model, tokenizer, lora_prompts, max_new_tokens=110, device=device)
+        if adapter_name == "lora_v3":
+            v3_outs = l_outs
         for (_, _, gt), dsl in zip(holdout, l_outs):
             st, sol = verify_pure_z3_no_prompt_heuristics(dsl)
             if st == "VERIFIED_UNIQUE":
@@ -298,7 +303,7 @@ def run_blind_evaluation():
     print("[5/5] Running Batched 1.5B Split-VRAM 1-Shot + Pure Z3 (N=50)...", flush=True)
     t_step = time.perf_counter()
     engine_1_5b = NovaSmartEngine()
-    outs_15b = batch_generate(engine_1_5b.model, engine_1_5b.tokenizer, oneshot_prompts, max_new_tokens=64, device="cpu", batch_size=2)
+    outs_15b = batch_generate(engine_1_5b.model, engine_1_5b.tokenizer, oneshot_prompts, max_new_tokens=110, device="cpu", batch_size=2)
     for (_, _, gt), dsl in zip(holdout, outs_15b):
         st, sol = verify_pure_z3_no_prompt_heuristics(dsl)
         if st == "VERIFIED_UNIQUE":
@@ -306,6 +311,20 @@ def run_blind_evaluation():
         else:
             stats["5. 1.5B Split-VRAM 1-Shot + Pure Z3"]["abstain"] += 1
     print(f"      -> Done in {time.perf_counter() - t_step:.1f}s!")
+
+    print("[6/6] Evaluating Full NOVA-3 Stack (LoRA v3 -> GoT DAG -> 1.5B Teacher)...", flush=True)
+    got_engine = Z3GraphOfThoughtsEngine(check_missing_nums=False)
+    for (_, prompt, gt), dsl_v3, dsl_15 in zip(holdout, v3_outs, outs_15b):
+        res_got = got_engine.solve_with_dag_backtracking(
+            prompt,
+            dsl_v3,
+            feedback_fn=lambda _p, _err, t_dsl=dsl_15: t_dsl,
+        )
+        if res_got.get("status") == "VERIFIED" and res_got.get("solution") is not None:
+            sol_f = res_got["solution"]
+            stats["6. Full Stack (LoRA v3+GoT+1.5B)"]["correct" if sol_f == gt else "wrong_math"] += 1
+        else:
+            stats["6. Full Stack (LoRA v3+GoT+1.5B)"]["abstain"] += 1
 
     print("\n" + "=" * 102)
     print(f"📊 RESULTS ON BLIND N={N} STRUCTURAL HOLDOUT (PURE Z3 GATE, NO PROMPT-TOTAL HEURISTICS)")

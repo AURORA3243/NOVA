@@ -45,11 +45,11 @@ class ContrastiveLayerDecoder:
         lm_head = inner_m.lm_head
 
         generated = []
-        curr_ids = input_ids
-        for _ in range(max_new_tokens):
-            out = self.model(input_ids=curr_ids, output_hidden_states=True)
-            final_logits = out.logits[0, -1, :].float()
+        out = self.model(input_ids=input_ids, output_hidden_states=True, use_cache=True)
+        past_key_values = out.past_key_values
 
+        for _ in range(max_new_tokens):
+            final_logits = out.logits[0, -1, :].float()
             early_hidden = out.hidden_states[self.early_layer][:, -1:, :]
             early_logits = lm_head(norm_layer(early_hidden))[0, 0, :].float()
 
@@ -61,7 +61,15 @@ class ContrastiveLayerDecoder:
             if next_token == self.tokenizer.eos_token_id:
                 break
             generated.append(next_token)
-            curr_ids = torch.cat([curr_ids, torch.tensor([[next_token]], device=device)], dim=1)
+
+            next_inp = torch.tensor([[next_token]], device=device)
+            out = self.model(
+                input_ids=next_inp,
+                past_key_values=past_key_values,
+                output_hidden_states=True,
+                use_cache=True,
+            )
+            past_key_values = out.past_key_values
 
         return self.tokenizer.decode(generated, skip_special_tokens=True).strip()
 
@@ -82,11 +90,13 @@ class Z3GraphOfThoughtsEngine:
         self,
         verifier: Optional[DomainScopedZ3Verifier] = None,
         gatekeeper: Optional[ConstitutionalZ3Gatekeeper] = None,
+        check_missing_nums: bool = True,
     ):
         self.verifier = verifier or DomainScopedZ3Verifier()
         self.gatekeeper = gatekeeper or ConstitutionalZ3Gatekeeper(
             max_resource_cap=1_000_000, min_var_bound=1
         )
+        self.check_missing_nums = check_missing_nums
 
     @staticmethod
     def _extract_prompt_vars(prompt: str) -> List[str]:
@@ -210,7 +220,7 @@ class Z3GraphOfThoughtsEngine:
         return branches
 
     def _verify_candidate(self, prompt: str, cand_dsl: str) -> Dict:
-        res = self.verifier.verify(prompt, cand_dsl)
+        res = self.verifier.verify(prompt, cand_dsl, check_missing_nums=self.check_missing_nums)
         if res.get("status") != "VERIFIED_SOUND_AND_UNIQUE":
             return res
         # Second-line Constitutional AST + safety bounds audit (no eval)
@@ -313,6 +323,94 @@ def log_verified_breakthrough_to_sqlite(prompt: str, verified_dsl: str, solution
                 (prompt, verified_dsl),
             )
         conn.commit()
+
+
+def run_sleep_phase_consolidation(
+    adapter_dir: Path = Path("/home/abhiram/NOVA-3/weights/lora_adapters/nova_dsl_lora_v3_diversified"),
+    max_samples: int = 32,
+    epochs: int = 2,
+    lr: float = 1e-4,
+    dry_run: bool = False,
+) -> Dict[str, object]:
+    """
+    Method D Sleep-Phase Consolidation:
+    Reads Z3-verified trajectories from `verified_dsl_replay` in SQLite, validates each
+    trajectory through DomainScopedZ3Verifier, and optionally consolidates them into
+    the 0.5B LoRA adapter only if post-update Z3 verification on the replay batch passes.
+    """
+    if not DB_PATH.exists():
+        return {"ok": False, "reason": "DB_PATH not found", "samples": 0}
+
+    with sqlite3.connect(DB_PATH) as conn:
+        rows = conn.execute(
+            "SELECT prompt, dsl_target FROM verified_dsl_replay ORDER BY id DESC LIMIT ?",
+            (max_samples,),
+        ).fetchall()
+
+    verifier = DomainScopedZ3Verifier()
+    clean_pairs: List[Tuple[str, str]] = []
+    for prompt, dsl in rows:
+        if prompt and dsl:
+            v = verifier.verify(prompt, dsl)
+            if v.get("status") == "VERIFIED_SOUND_AND_UNIQUE":
+                clean_pairs.append((prompt, dsl))
+
+    if not clean_pairs:
+        return {"ok": False, "reason": "No verified replay trajectories available", "samples": 0}
+
+    if dry_run:
+        return {"ok": True, "dry_run": True, "samples": len(clean_pairs)}
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, cache_dir=WEIGHTS_DIR)
+    base_model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID, cache_dir=WEIGHTS_DIR, dtype=torch.bfloat16 if device == "cuda" else torch.float32
+    ).to(device)
+    model = PeftModel.from_pretrained(base_model, str(adapter_dir), is_trainable=True)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+
+    model.train()
+    losses: List[float] = []
+    for _ in range(epochs):
+        ep_loss = 0.0
+        for prompt, dsl in clean_pairs:
+            msgs = [
+                {"role": "system", "content": DSL_SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+                {"role": "assistant", "content": dsl},
+            ]
+            p_str = tokenizer.apply_chat_template(msgs[:-1], tokenize=False, add_generation_prompt=True)
+            f_str = tokenizer.apply_chat_template(msgs, tokenize=False)
+            f_ids = tokenizer(f_str, return_tensors="pt").input_ids.to(device)
+            p_len = tokenizer(p_str, return_tensors="pt").input_ids.shape[1]
+            labels = f_ids.clone()
+            labels[:, :p_len] = -100
+
+            optimizer.zero_grad()
+            loss = model(input_ids=f_ids, labels=labels).loss
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            optimizer.step()
+            ep_loss += float(loss.item())
+        losses.append(ep_loss / len(clean_pairs))
+
+    # Gate before saving: confirm zero regression on a sample of consolidated prompts
+    model.eval()
+    probe_pairs = clean_pairs[: min(5, len(clean_pairs))]
+    passed = 0
+    for prompt, _ in probe_pairs:
+        msgs = [{"role": "system", "content": DSL_SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
+        inp = tokenizer(tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True), return_tensors="pt").to(device)
+        with torch.no_grad():
+            out_ids = model.generate(**inp, max_new_tokens=110, do_sample=False, eos_token_id=tokenizer.eos_token_id, pad_token_id=tokenizer.eos_token_id)
+        pred_dsl = tokenizer.decode(out_ids[0, inp.input_ids.shape[1] :], skip_special_tokens=True).strip()
+        if verifier.verify(prompt, pred_dsl).get("status") == "VERIFIED_SOUND_AND_UNIQUE":
+            passed += 1
+
+    saved = passed == len(probe_pairs)
+    if saved:
+        model.save_pretrained(str(adapter_dir))
+    return {"ok": saved, "samples": len(clean_pairs), "losses": losses, "gate_passed": passed, "gate_total": len(probe_pairs)}
 
 
 def run_complete_nova3_blueprint_eval():

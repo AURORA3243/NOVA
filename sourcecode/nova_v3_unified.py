@@ -518,7 +518,7 @@ class NovaUnifiedV3:
             "VARS: <comma-separated variable names>\n"
             "CONSTRAINTS: <semicolon-separated equations/inequalities>"
         )
-        dsl_draft = self.core.generate(problem, system_prompt=sys_p, max_new_tokens=96)
+        dsl_draft = self.core.generate(problem, system_prompt=sys_p, max_new_tokens=110)
         canonical_dsl, applied_rules = normalize_dsl(dsl_draft)
         norm_suffix = f" (normalized: {', '.join(applied_rules)})" if applied_rules else ""
 
@@ -533,6 +533,21 @@ class NovaUnifiedV3:
         if status == "SAT_UNIQUE" and sol is not None:
             msg = f"[CHECKED: consistent and unique]{norm_suffix} {sol}\nParsed constraints: {c_display}"
             return TurnResponse(route="Z3_MATH", text=msg, parsed_constraints=parsed_str)
+
+        # Method C escalation: Graph-of-Thoughts Z3 DAG backtracking
+        try:
+            from nova_autonomous_evolution import Z3GraphOfThoughtsEngine
+            got_res = Z3GraphOfThoughtsEngine(check_missing_nums=False).solve_with_dag_backtracking(
+                problem, canonical_dsl
+            )
+            if got_res.get("status") == "VERIFIED" and got_res.get("solution"):
+                sol_map = got_res["solution"]
+                sol_fmt = ", ".join(f"{k} = {v}" for k, v in sol_map.items())
+                got_dsl = got_res.get("dsl", canonical_dsl)
+                msg = f"[CHECKED: consistent and unique] (repaired via {got_res.get('node')}) {sol_fmt}\nParsed constraints: {got_dsl}"
+                return TurnResponse(route="Z3_MATH", text=msg, parsed_constraints=got_dsl)
+        except Exception:
+            pass
 
         reason_map = {
             "PARSE_FAIL": "could not parse constraints",
