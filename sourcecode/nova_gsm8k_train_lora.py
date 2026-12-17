@@ -16,6 +16,7 @@ from nova_gsm8k_eval import (
     GSM8K_PATH,
     batch_generate,
     extract_gsm8k_gold,
+    extract_prose_final_number,
     verify_gsm8k_dsl,
     wilson_ci,
 )
@@ -46,14 +47,26 @@ def load_disjoint_train_slice(limit: int = 160) -> List[Tuple[str, float]]:
 
 
 def distill_z3_verified_gsm8k_train(
-    train_limit_05b: int = 160,
-    train_limit_15b: int = 45,
+    train_limit_05b: int = 450,
+    train_limit_15b: int = 0,
 ) -> List[Dict[str, str]]:
     """Generates candidate CoT-to-DSL trajectories on gsm8k_train and keeps Z3+Gold exact matches."""
     t0 = time.perf_counter()
     device = "cuda" if torch.cuda.is_available() else "cpu"
     train_problems = load_disjoint_train_slice(limit=train_limit_05b)
     gatekeeper = ConstitutionalZ3Gatekeeper(max_resource_cap=100_000_000, min_var_bound=0, domain="real")
+
+    # Preserve any previously verified trajectories from gsm8k_train (e.g., 1.5B teacher outputs)
+    solved_by_q: Dict[str, Dict[str, str]] = {}
+    if VERIFIED_SFT_PATH.exists():
+        for line in VERIFIED_SFT_PATH.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                solved_by_q[rec["question"]] = rec
+
+    pending_problems = [(q, gold) for q, gold in train_problems if q not in solved_by_q]
+    if not pending_problems:
+        return list(solved_by_q.values())
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, cache_dir=WEIGHTS_DIR)
     model_05b = AutoModelForCausalLM.from_pretrained(
@@ -66,16 +79,19 @@ def distill_z3_verified_gsm8k_train(
             tokenize=False,
             add_generation_prompt=True,
         )
-        for q, _ in train_problems
+        for q, _ in pending_problems
     ]
 
-    print(f"[1/4] Distilling 0.5B Greedy + Sampled CoT-to-DSL on {len(train_problems)} GSM8K-Train problems...", flush=True)
+    print(
+        f"[1/4] Distilling 0.5B Greedy + Sampled CoT-to-DSL on {len(pending_problems)} new GSM8K-Train problems "
+        f"(seeded with {len(solved_by_q)})...",
+        flush=True,
+    )
     greedy_outs = batch_generate(model_05b, tokenizer, prompts_05, max_new_tokens=220, device=device, batch_size=16)
 
     # Sampled pass on remaining unsolved train problems
-    solved_by_q: Dict[str, Dict[str, str]] = {}
     unsat_indices: List[int] = []
-    for idx, ((q, gold), raw) in enumerate(zip(train_problems, greedy_outs)):
+    for idx, ((q, gold), raw) in enumerate(zip(pending_problems, greedy_outs)):
         st, ans, _, _ = verify_gsm8k_dsl(raw, gatekeeper)
         if st == "VERIFIED_UNIQUE_SAFE" and ans is not None and abs(ans - gold) < 1e-3:
             solved_by_q[q] = {"question": q, "assistant": raw, "source": "0.5B_greedy"}
@@ -102,7 +118,7 @@ def distill_z3_verified_gsm8k_train(
                 )
             in_len = inp.input_ids.shape[1]
             for row, orig_idx in zip(out_ids, batch_i):
-                q, gold = train_problems[orig_idx]
+                q, gold = pending_problems[orig_idx]
                 raw_s = tokenizer.decode(row[in_len:], skip_special_tokens=True).strip()
                 st, ans, _, _ = verify_gsm8k_dsl(raw_s, gatekeeper)
                 if st == "VERIFIED_UNIQUE_SAFE" and ans is not None and abs(ans - gold) < 1e-3:
@@ -117,12 +133,14 @@ def distill_z3_verified_gsm8k_train(
         torch.cuda.empty_cache()
 
     # Teacher distillation via 1.5B Split-VRAM on train problems still unsolved by 0.5B
-    remaining_for_teacher = [
-        (q, gold) for q, gold in train_problems if q not in solved_by_q
-    ][:train_limit_15b]
+    remaining_for_teacher = (
+        [(q, gold) for q, gold in train_problems if q not in solved_by_q][:train_limit_15b]
+        if train_limit_15b > 0
+        else []
+    )
     print(
-        f"      -> 0.5B solved {len(solved_by_q)}/{len(train_problems)}. "
-        f"Distilling 1.5B Teacher on {len(remaining_for_teacher)} remaining train problems...",
+        f"      -> 0.5B total solved: {len(solved_by_q)}/{len(train_problems)}. "
+        f"Teacher limit={train_limit_15b} ({len(remaining_for_teacher)} queued).",
         flush=True,
     )
     if remaining_for_teacher:
@@ -160,8 +178,13 @@ def distill_z3_verified_gsm8k_train(
     return records
 
 
-def train_gsm8k_lora(records: List[Dict[str, str]], epochs: int = 3, lr: float = 1e-4, batch_size: int = 4) -> List[float]:
+def train_gsm8k_lora(records: List[Dict[str, str]], epochs: int = 4, lr: float = 8e-5, batch_size: int = 4) -> List[float]:
     """Mixed-precision LoRA SFT on Z3+Gold-verified GSM8K-train trajectories (bfloat16 base + float32 LoRA)."""
+    import random
+
+    shuffled_records = records[:]
+    random.Random(42).shuffle(shuffled_records)
+    records = shuffled_records
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, cache_dir=WEIGHTS_DIR)
     base_model = AutoModelForCausalLM.from_pretrained(
@@ -248,7 +271,17 @@ def evaluate_lora_on_gsm8k_test(limit: int = 50):
         for q, _ in problems
     ]
 
-    print(f"[3/4] Evaluating 0.5B Base vs 0.5B GSM8K-LoRA on N={N} Blind gsm8k_test.jsonl...", flush=True)
+    print(f"[3/4] Evaluating 0.5B Base vs 0.5B GSM8K-LoRA + Consensus on N={N} Blind gsm8k_test.jsonl...", flush=True)
+    prose_prompts = [
+        tokenizer.apply_chat_template(
+            [{"role": "system", "content": "Solve step by step concisely. End your answer with #### <number>."}, {"role": "user", "content": q}],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+        for q, _ in problems
+    ]
+    prose_outs = batch_generate(base_model, tokenizer, prose_prompts, max_new_tokens=220, device=device, batch_size=10)
+    prose_nums = [extract_prose_final_number(t) for t in prose_outs]
     base_outs = batch_generate(base_model, tokenizer, prompts, max_new_tokens=220, device=device, batch_size=10)
 
     lora_model = PeftModel.from_pretrained(base_model, str(GSM8K_LORA_DIR)).eval()
@@ -299,6 +332,20 @@ def evaluate_lora_on_gsm8k_test(limit: int = 50):
         for idx in range(N)
     ]
 
+    def _tally_consensus():
+        c = w = a = 0
+        for idx, (_, gold) in enumerate(problems):
+            st, ans = lora_retry_res[idx]
+            pn = prose_nums[idx]
+            if st == "VERIFIED_UNIQUE_SAFE" and ans is not None and pn is not None and abs(ans - pn) <= 1e-2:
+                if abs(ans - gold) < 1e-3:
+                    c += 1
+                else:
+                    w += 1
+            else:
+                a += 1
+        return c, w, a
+
     print("\n" + "=" * 98)
     print(f"🎓 Z3-FILTERED GSM8K-TRAIN LORA EVALUATION (N={N} STRICTLY BLIND gsm8k_test.jsonl)")
     print("=" * 98)
@@ -306,6 +353,7 @@ def evaluate_lora_on_gsm8k_test(limit: int = 50):
         ("0.5B Base CoT-to-DSL + Z3", _tally(base_outs)),
         ("0.5B GSM8K-LoRA + Z3", _tally(pass1_res, pre_parsed=True)),
         ("0.5B GSM8K-LoRA + Z3 Retry", _tally(lora_retry_res, pre_parsed=True)),
+        ("0.5B LoRA (Z3==Prose Consensus)", _tally_consensus()),
     ]:
         c, w, a = res_tuple
         lo, hi = wilson_ci(c, N)
@@ -319,10 +367,10 @@ def evaluate_lora_on_gsm8k_test(limit: int = 50):
 if __name__ == "__main__":
     import sys
 
-    if VERIFIED_SFT_PATH.exists() and "--re-distill" not in sys.argv:
+    if VERIFIED_SFT_PATH.exists() and "--train-only" in sys.argv:
         recs = [json.loads(line) for line in VERIFIED_SFT_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
         print(f"[1/4] Reusing {len(recs)} cached Z3+Gold verified trajectories from {VERIFIED_SFT_PATH}.", flush=True)
     else:
-        recs = distill_z3_verified_gsm8k_train(train_limit_05b=160, train_limit_15b=45)
-    train_gsm8k_lora(recs, epochs=3, lr=1e-4, batch_size=4)
+        recs = distill_z3_verified_gsm8k_train(train_limit_05b=450, train_limit_15b=0)
+    train_gsm8k_lora(recs, epochs=4, lr=8e-5, batch_size=4)
     evaluate_lora_on_gsm8k_test(limit=50)

@@ -63,40 +63,54 @@ class UnifiedNovaCLI:
         if "VARS:" in problem.upper() and ("|" in problem or "CONSTRAINTS" in problem.upper()):
             student_dsl = Z3GraphOfThoughtsEngine._normalize_syntax(problem)
         elif self.main_system is not None:
-            if hasattr(self.main_system.model, "set_adapter") and "dsl_compiler" in self.main_system.model.peft_config:
+            from pathlib import Path
+            import torch
+
+            gsm8k_lora_dir = Path(__file__).resolve().parent / "nova_gsm8k_cot_lora"
+            use_gsm8k_adapter = False
+            if use_real and gsm8k_lora_dir.exists() and hasattr(self.main_system.model, "load_adapter"):
+                if "gsm8k_cot" not in getattr(self.main_system.model, "peft_config", {}):
+                    self.main_system.model.load_adapter(str(gsm8k_lora_dir), adapter_name="gsm8k_cot")
+                self.main_system.model.set_adapter("gsm8k_cot")
+                use_gsm8k_adapter = True
+            elif hasattr(self.main_system.model, "set_adapter") and "dsl_compiler" in self.main_system.model.peft_config:
                 self.main_system.model.set_adapter("dsl_compiler")
-            msgs = [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are a mathematical constraint translator. Do NOT write Python code or explanations.\n"
-                        "Translate the English word problem into exactly two lines (stop immediately after the second line):\n"
-                        "VARS: <comma-separated variable names>\n"
-                        "CONSTRAINTS: <semicolon-separated equations/inequalities>\n\n"
-                        "Example:\n"
-                        "VARS: M, K\n"
-                        "CONSTRAINTS: M > 0; K > 0; M + K == 50; M == 4 * K"
-                    ),
-                },
-                {"role": "user", "content": problem},
-            ]
+
+            if use_gsm8k_adapter:
+                from nova_gsm8k_eval import COT_DSL_SYS, _repair_gsm8k_dsl
+
+                sys_prompt = COT_DSL_SYS
+                max_toks = 220
+            else:
+                sys_prompt = (
+                    "You are a mathematical constraint translator. Do NOT write Python code or explanations.\n"
+                    "Translate the English word problem into exactly two lines (stop immediately after the second line):\n"
+                    "VARS: <comma-separated variable names>\n"
+                    "CONSTRAINTS: <semicolon-separated equations/inequalities>\n\n"
+                    "Example:\n"
+                    "VARS: M, K\n"
+                    "CONSTRAINTS: M > 0; K > 0; M + K == 50; M == 4 * K"
+                )
+                max_toks = 110
+
+            msgs = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": problem}]
             prompt_str = self.main_system.tokenizer.apply_chat_template(
                 msgs, tokenize=False, add_generation_prompt=True
             )
             inp = self.main_system.tokenizer(prompt_str, return_tensors="pt").to(self.main_system.device)
-            import torch
 
             with torch.no_grad():
                 out_ids = self.main_system.model.generate(
                     **inp,
-                    max_new_tokens=110,
+                    max_new_tokens=max_toks,
                     do_sample=False,
                     eos_token_id=self.main_system.tokenizer.eos_token_id,
                     pad_token_id=self.main_system.tokenizer.eos_token_id,
                 )
-            student_dsl = self.main_system.tokenizer.decode(
+            raw_student = self.main_system.tokenizer.decode(
                 out_ids[0, inp.input_ids.shape[1] :], skip_special_tokens=True
             ).strip()
+            student_dsl = _repair_gsm8k_dsl(raw_student)[0] if use_gsm8k_adapter else raw_student
 
         def _teacher_fb(p: str, _err: str) -> str:
             if not self.enable_teacher:
