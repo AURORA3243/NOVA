@@ -1,7 +1,7 @@
 import ast
 import re
 from typing import Dict, List, Tuple, Any, Optional
-from z3 import Int, Real, RealVal, Solver, sat, unsat, Or
+from z3 import Int, Optimize, Real, RealVal, Solver, sat, unsat, Or
 
 class ConstitutionalZ3Gatekeeper:
     """
@@ -39,7 +39,7 @@ class ConstitutionalZ3Gatekeeper:
         if not raw_vars or not all(re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", v) for v in raw_vars):
             return False, f"Invalid variable identifiers: {raw_vars}", [], []
 
-        # Extract constraints portion
+        # Extract constraints portion (stopping before optional MINIMIZE:/MAXIMIZE: directives)
         if "|" in clean:
             constraint_part = clean.split("|", 1)[1]
             constraint_part = re.sub(r"^\s*CONSTRAINTS\s*:\s*", "", constraint_part)
@@ -48,11 +48,25 @@ class ConstitutionalZ3Gatekeeper:
         else:
             return False, "Missing '|' or 'CONSTRAINTS:' delimiter.", [], []
 
+        constraint_part = re.split(
+            r"\s*\|?\s*\b(?:MINIMIZE|MAXIMIZE)\s*:",
+            constraint_part,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0]
         raw_constraints = [c.strip() for c in re.split(r"[;\n]", constraint_part) if c.strip()]
         if not raw_constraints:
             return False, "No constraints provided.", [], []
 
         return True, "DSL_PARSED", raw_vars, raw_constraints
+
+    @staticmethod
+    def parse_objective(dsl_text: str) -> Optional[Tuple[str, str]]:
+        """Extracts optional ('MINIMIZE'|'MAXIMIZE', expr_str) from DSL."""
+        m = re.search(r"\b(MINIMIZE|MAXIMIZE)\s*:\s*([^\n;]+)", dsl_text, flags=re.IGNORECASE)
+        if not m:
+            return None
+        return m.group(1).upper(), m.group(2).strip()
 
     def _compile_ast_node(self, node: ast.AST, z3_vars: Dict[str, Any], real_mode: bool = False) -> Any:
         """Recursively compiles whitelisted AST nodes into Z3 expressions without eval()."""
@@ -190,6 +204,61 @@ class ConstitutionalZ3Gatekeeper:
                 "status": "BLOCKED_SAFETY_AXIOM",
                 "reason": f"Plan violated Immutable Host Safety Axioms (requires all vars >= {self.min_var_bound} and sum <= {cap}).",
                 "solution": None
+            }
+
+        # Optional Z3.Optimize branch if MINIMIZE:/MAXIMIZE: objective is specified
+        objective = self.parse_objective(dsl_text)
+        if objective is not None:
+            sense, obj_str = objective
+            try:
+                obj_tree = ast.parse(obj_str, mode="eval")
+                if isinstance(obj_tree.body, (ast.Compare, ast.BoolOp)):
+                    raise ValueError(f"Objective must be arithmetic, got '{obj_str}'")
+                obj_expr = self._compile_ast_node(obj_tree, z3_vars, real_mode=real_mode)
+            except Exception as e:
+                return {
+                    "status": "REJECTED_AST_SECURITY",
+                    "reason": f"Objective '{obj_str}' failed AST check: {e}",
+                    "solution": None,
+                }
+
+            opt = Optimize()
+            opt.set("timeout", 500)
+            for expr in compiled_constraints:
+                opt.add(expr)
+            for v in z3_vars.values():
+                opt.add(v >= self.min_var_bound)
+            opt.add(sum(z3_vars.values()) <= cap)
+
+            handle = opt.minimize(obj_expr) if sense == "MINIMIZE" else opt.maximize(obj_expr)
+            if opt.check() != sat:
+                return {
+                    "status": "REJECTED_UNSAT_MATH",
+                    "reason": "Optimization problem is unsatisfiable or unbounded.",
+                    "solution": None,
+                }
+            opt_model = opt.model()
+            solution = {}
+            for name in var_names:
+                val = opt_model[z3_vars[name]]
+                if real_mode:
+                    frac = val.as_fraction()
+                    solution[name] = int(frac) if frac.denominator == 1 else round(float(frac), 6)
+                else:
+                    solution[name] = val.as_long()
+            opt_val_raw = opt.lower(handle) if sense == "MINIMIZE" else opt.upper(handle)
+            if real_mode and hasattr(opt_val_raw, "as_fraction"):
+                of = opt_val_raw.as_fraction()
+                opt_val = int(of) if of.denominator == 1 else round(float(of), 6)
+            elif hasattr(opt_val_raw, "as_long"):
+                opt_val = opt_val_raw.as_long()
+            else:
+                opt_val = str(opt_val_raw)
+            return {
+                "status": "VERIFIED_OPTIMAL_SAFE",
+                "reason": f"Passed AST Whitelist, Safety Axioms, and Z3 {sense} optimization.",
+                "solution": solution,
+                "objective": {sense: obj_str, "value": opt_val},
             }
 
         # Extract initial verified model M_1

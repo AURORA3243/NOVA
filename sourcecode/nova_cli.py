@@ -122,7 +122,7 @@ class UnifiedNovaCLI:
             log_verified_breakthrough_to_sqlite(problem, res["dsl"], res["solution"])
         return res
 
-    def handle_input(self, user_input: str) -> Dict[str, Any]:
+    def handle_input(self, user_input: str, raw_confirmation: Optional[str] = None) -> Dict[str, Any]:
         stripped = user_input.strip()
         low = stripped.lower()
 
@@ -137,6 +137,50 @@ class UnifiedNovaCLI:
         if low in ("/reminders", "reminders"):
             rems = self.agent.list_reminders(include_done=False)
             return {"route": "REMINDERS", "ok": True, "reminders": rems, "output": json.dumps(rems)}
+
+        if low.startswith("/remind "):
+            title = stripped[len("/remind ") :].strip()
+            res = self.agent.tools["add_reminder"](title=title)
+            return {"route": "ADD_REMINDER", "ok": bool(res.get("ok")), "result": res, "output": json.dumps(res)}
+
+        if low.startswith("/write "):
+            payload = stripped[len("/write ") :].strip()
+            if "|" not in payload:
+                return {"route": "WRITE_FILE", "ok": False, "output": "Usage: /write <filename> | <content>"}
+            fname, content = [x.strip() for x in payload.split("|", 1)]
+            res = self.agent.tools["write_file"](filename=fname, content=content, raw_user_input=raw_confirmation)
+            return {"route": "WRITE_FILE", "ok": bool(res.get("ok")), "result": res, "output": json.dumps(res)}
+
+        if low.startswith("/read "):
+            fname = stripped[len("/read ") :].strip()
+            res = self.agent.tools["read_file"](filename=fname)
+            return {"route": "READ_FILE", "ok": bool(res.get("ok")), "result": res, "output": res.get("content", json.dumps(res))}
+
+        if low.startswith("/run "):
+            code = stripped[len("/run ") :].strip()
+            res = self.agent.tools["run_script"](code=code, raw_user_input=raw_confirmation)
+            return {"route": "RUN_SCRIPT", "ok": bool(res.get("ok")), "result": res, "output": json.dumps(res)}
+
+        if low.startswith("/opt "):
+            dsl_text = stripped[len("/opt ") :].strip()
+            use_real = "." in dsl_text or "/" in dsl_text
+            gate = self.real_gate if use_real else self.int_gate
+            res = gate.verify_and_solve(dsl_text, require_unique=False)
+            ok = res.get("status") in ("VERIFIED_OPTIMAL_SAFE", "VERIFIED_UNIQUE_SAFE")
+            return {"route": "Z3_OPTIMIZE", "ok": ok, "result": res, "output": json.dumps(res)}
+
+        if low.startswith("/allocate "):
+            payload = stripped[len("/allocate ") :].strip()
+            if "|" not in payload:
+                return {"route": "ALLOCATE", "ok": False, "output": "Usage: /allocate <report.md> | <math problem>"}
+            report_file, math_prompt = [x.strip() for x in payload.split("|", 1)]
+            res = self.agent.run_allocation_workflow(
+                goal=math_prompt,
+                math_prompt=math_prompt,
+                report_filename=report_file,
+                raw_user_input=raw_confirmation,
+            )
+            return {"route": "ALLOCATE", "ok": bool(res.get("ok")), "result": res, "output": res.get("formatted", json.dumps(res))}
 
         if low == "/replay":
             count = 0
@@ -174,7 +218,7 @@ class UnifiedNovaCLI:
 
     def repl(self) -> None:
         print("=" * 88)
-        print("NOVA 3.0 UNIFIED CLI (/status, /facts, /reminders, /replay, /solve, /real, /sleep, exit)")
+        print("NOVA 3.0 UNIFIED CLI (/status, /facts, /reminders, /remind, /write, /read, /run, /solve, /real, /opt, /sleep, exit)")
         print("=" * 88)
         while True:
             try:
@@ -188,6 +232,15 @@ class UnifiedNovaCLI:
                 print("Shutting down NOVA 3.0.")
                 break
             res = self.handle_input(user_in)
+            inner = res.get("result") or {}
+            if isinstance(inner, dict) and (
+                inner.get("needs_confirmation")
+                or inner.get("needs_user_confirmation")
+                or inner.get("status") == "AWAITING_USER_CONFIRMATION"
+            ):
+                print(f"[{res['route']}]\n{res['output']}")
+                raw_confirm = input("Explicit confirmation required [yes/no]: ").strip()
+                res = self.handle_input(user_in, raw_confirmation=raw_confirm)
             print(f"[{res['route']}]\n{res['output']}")
 
 
@@ -196,6 +249,7 @@ def main(argv=None) -> int:
     parser.add_argument("--query", "-q", type=str, help="Run a single query and exit")
     parser.add_argument("--teacher", action="store_true", help="Enable 1.5B Split-VRAM teacher fallback")
     parser.add_argument("--allow-scripts", action="store_true", help="Opt-in to bwrap-sandboxed script execution")
+    parser.add_argument("--confirm", action="store_true", help="Explicit user confirmation for --query side-effects")
     parser.add_argument("--no-llm", action="store_true", help="Run fast deterministic tools without loading weights")
     args = parser.parse_args(argv)
 
@@ -205,7 +259,7 @@ def main(argv=None) -> int:
         load_llm=not args.no_llm,
     )
     if args.query:
-        res = cli.handle_input(args.query)
+        res = cli.handle_input(args.query, raw_confirmation=("yes" if args.confirm else None))
         print(res["output"])
         return 0 if res.get("ok") else 1
     cli.repl()

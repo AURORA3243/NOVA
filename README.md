@@ -1,7 +1,8 @@
 # NOVA-3: Neuro-Symbolic Verification, Personal Agent & Mechanistic Interpretability
 
 **Platform:** Arch Linux | AMD Ryzen 7 (16 threads) | 16 GB DDR5 | NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM)  
-**Stack:** Python 3.14, PyTorch (CUDA `float16`/`bfloat16`), HuggingFace `transformers` & `peft` (LoRA), Microsoft Z3 (`z3-solver`), Bubblewrap (`bwrap`), SQLite3
+**Stack:** Python 3.14, PyTorch (CUDA `float16`/`bfloat16`), HuggingFace `transformers` & `peft` (LoRA), Microsoft Z3 (`z3-solver`), Bubblewrap (`bwrap`), SQLite3  
+**Technical Report:** [docs/NOVA3_TECHNICAL_REPORT.md](docs/NOVA3_TECHNICAL_REPORT.md)
 
 NOVA-3 is a local neuro-symbolic reasoning engine, hardened personal-agent stack, and mechanistic interpretability testbed built around `Qwen2.5-0.5B-Instruct`, `Qwen2.5-1.5B-Instruct`, and a from-scratch 4-layer Transformer (`MicroNovaLLM`). Instead of asking a small language model to guess arithmetic or multi-variable constraints end to end, NOVA-3 separates natural-language translation from formal checking: an LLM compiles word problems into a structured `VARS:` / `CONSTRAINTS:` DSL, and deterministic **Microsoft Z3** verifiers check AST safety, positivity/domain bounds, satisfiability (`sat`), and solution uniqueness (`Or([v != sol[v]])`).
 
@@ -17,7 +18,7 @@ NOVA-3 is a local neuro-symbolic reasoning engine, hardened personal-agent stack
 - **Bi-Level Memory & Telemetry ([`nova_personal_agent.py`](sourcecode/nova_personal_agent.py), [`nova_web_memory.py`](sourcecode/nova_web_memory.py)):** Combines an in-RAM episodic buffer with persistent SQLite storage (`nova_knowledge.db`), atomic JSON agent memory (`tempfile.mkstemp` + `os.fsync` + `os.replace`), and read-only `/proc` hardware telemetry (`SandboxedSensorium`).
 
 ### Method A: Dual Z3 Gatekeeper & Semantic Compiler
-- **AST-Whitelisted Constitutional Gatekeeper ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Parses `VARS` / `CONSTRAINTS` via Python `ast.parse(..., mode="eval")` against a strict node allowlist (zero `eval()`), supports both `z3.Int` and `z3.Real` (`+`, `-`, `*`, `/`, decimals), rejects non-comparison expressions, injects immutable host safety bounds (`min_var_bound`, `max_resource_cap`), and detects under-constrained loopholes (`FLAGGED_AMBIGUOUS_LOOPHOLE`).
+- **AST-Whitelisted Constitutional Gatekeeper ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Parses `VARS` / `CONSTRAINTS` and optional `MINIMIZE:` / `MAXIMIZE:` objectives via Python `ast.parse(..., mode="eval")` against a strict node allowlist (zero `eval()`), supports `z3.Int`, `z3.Real`, and `z3.Optimize`, rejects non-comparison constraints, injects immutable host safety bounds (`min_var_bound`, `max_resource_cap`), and detects under-constrained loopholes (`FLAGGED_AMBIGUOUS_LOOPHOLE`).
 - **Recursive-Descent Domain Verifier ([`nova_semantic_verifier.py`](sourcecode/nova_semantic_verifier.py)):** Normalizes syntax, checks fraction/comparative polarity and hallucinated/omitted constants, enforces integer or real domain axioms (`positive_int`, `non_negative_real`, etc.), and proves solution uniqueness.
 - **Format Normalization & Capped Feedback Retry ([`nova_v3_unified.py`](sourcecode/nova_v3_unified.py), [`nova_main.py`](sourcecode/nova_main.py)):** Converts lone `=` to `==`, expands implicit multiplication (`2x` → `2 * x`), infers missing `VARS:` headers, and retries with verifier feedback up to a strict attempt cap.
 
@@ -90,7 +91,8 @@ Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`
 - **50-Problem Blind Stress Test:** `49/50` (`98.0%`) Z3 exact match
 
 ### 5. Live Regression, Gatekeeper, Sandbox & Unit Suites
-- **Deterministic Unit Suites (`unittest` across 6 test modules):** `44/44` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
+- **Deterministic Unit Suites (`unittest` across 6 test modules):** `45/45` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
+- **Live Mixed-Precision Sleep Consolidation (Method D):** Verified on `20` SQLite replay trajectories (`bfloat16` frozen base + `float32` LoRA + `batch_size=4` gradient accumulation at `lr=3e-5`), reducing loss (`0.0593` → `0.0458`) and passing `5/5` pre-save Z3 verification gate (`ok: True`).
 - **Live CUDA Regression Suite ([`nova_regression_suite.py`](sourcecode/nova_regression_suite.py)):** `5/5` (`100.0%`) passing (multi-fact state recall, router scope separation, context-linked follow-up, Z3 3-variable sum, Z3 fraction problem).
 - **Constitutional Z3 Gatekeeper Audit ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Verified valid pass, AST injection block (`__import__`), capacity overflow block, and ambiguity loophole detection.
 - **Live `bwrap` Isolation Probe:** Confirmed `~/.bashrc` hidden under `--tmpfs /home` (`bashrc_exists: False`) and network blocked under `--unshare-net` (`OSError`).
@@ -146,7 +148,7 @@ NOVA-3/
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_cli.py --no-llm --query "/status"
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_cli.py --teacher --query "/solve Three positive accounts X, Y, Z hold 240 altogether. Y is twice X, Z is 40 more than Y. Find X, Y, Z."
 
-# 2. Deterministic unit suites (44 tests)
+# 2. Deterministic unit suites (45 tests)
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python -m unittest \
   sourcecode/test_retry_suite.py \
   sourcecode/test_agent_guards.py \

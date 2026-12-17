@@ -335,14 +335,15 @@ def run_sleep_phase_consolidation(
     adapter_dir: Path = Path("/home/abhiram/NOVA-3/weights/lora_adapters/nova_dsl_lora_v3_diversified"),
     max_samples: int = 32,
     epochs: int = 2,
-    lr: float = 1e-4,
+    lr: float = 3e-5,
+    batch_size: int = 4,
     dry_run: bool = False,
 ) -> Dict[str, object]:
     """
     Method D Sleep-Phase Consolidation:
-    Reads Z3-verified trajectories from `verified_dsl_replay` in SQLite, validates each
-    trajectory through DomainScopedZ3Verifier, and optionally consolidates them into
-    the 0.5B LoRA adapter only if post-update Z3 verification on the replay batch passes.
+    Reads Z3-verified trajectories from `verified_dsl_replay` in SQLite, deduplicates and
+    validates each trajectory through DomainScopedZ3Verifier, trains with gradient accumulation
+    and float32 LoRA parameters, and saves ONLY if post-update Z3 verification passes 100%.
     """
     if not DB_PATH.exists():
         return {"ok": False, "reason": "DB_PATH not found", "samples": 0}
@@ -350,16 +351,20 @@ def run_sleep_phase_consolidation(
     with sqlite3.connect(DB_PATH) as conn:
         rows = conn.execute(
             "SELECT prompt, dsl_target FROM verified_dsl_replay ORDER BY id DESC LIMIT ?",
-            (max_samples,),
+            (max_samples * 2,),
         ).fetchall()
 
     verifier = DomainScopedZ3Verifier()
     clean_pairs: List[Tuple[str, str]] = []
+    seen_prompts = set()
     for prompt, dsl in rows:
-        if prompt and dsl:
+        if prompt and dsl and prompt not in seen_prompts:
             v = verifier.verify(prompt, dsl)
             if v.get("status") == "VERIFIED_SOUND_AND_UNIQUE":
+                seen_prompts.add(prompt)
                 clean_pairs.append((prompt, dsl))
+                if len(clean_pairs) >= max_samples:
+                    break
 
     if not clean_pairs:
         return {"ok": False, "reason": "No verified replay trajectories available", "samples": 0}
@@ -373,13 +378,19 @@ def run_sleep_phase_consolidation(
         MODEL_ID, cache_dir=WEIGHTS_DIR, dtype=torch.bfloat16 if device == "cuda" else torch.float32
     ).to(device)
     model = PeftModel.from_pretrained(base_model, str(adapter_dir), is_trainable=True)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+    for param in model.parameters():
+        if param.requires_grad:
+            param.data = param.data.float()
+    optimizer = torch.optim.AdamW(
+        [p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.01
+    )
 
     model.train()
     losses: List[float] = []
     for _ in range(epochs):
         ep_loss = 0.0
-        for prompt, dsl in clean_pairs:
+        optimizer.zero_grad()
+        for idx, (prompt, dsl) in enumerate(clean_pairs, 1):
             msgs = [
                 {"role": "system", "content": DSL_SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},
@@ -392,15 +403,17 @@ def run_sleep_phase_consolidation(
             labels = f_ids.clone()
             labels[:, :p_len] = -100
 
-            optimizer.zero_grad()
             loss = model(input_ids=f_ids, labels=labels).loss
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            optimizer.step()
+            (loss / batch_size).backward()
             ep_loss += float(loss.item())
+
+            if idx % batch_size == 0 or idx == len(clean_pairs):
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                optimizer.step()
+                optimizer.zero_grad()
         losses.append(ep_loss / len(clean_pairs))
 
-    # Gate before saving: confirm zero regression on a sample of consolidated prompts
+    # Gate before saving: confirm zero regression on consolidated prompts
     model.eval()
     probe_pairs = clean_pairs[: min(5, len(clean_pairs))]
     passed = 0

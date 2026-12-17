@@ -134,6 +134,27 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
         self.assertTrue(r_rep["ok"])
         self.assertIn("verified_dsl_replay", r_rep["output"])
 
+        r_opt = cli.handle_input("/opt VARS: X, Y | CONSTRAINTS: X + Y <= 100; X >= 10; Y >= 20; MAXIMIZE: 3 * X + 5 * Y")
+        self.assertTrue(r_opt["ok"])
+        self.assertEqual(r_opt["result"]["status"], "VERIFIED_OPTIMAL_SAFE")
+        self.assertEqual(r_opt["result"]["solution"], {"X": 10, "Y": 90})
+        self.assertEqual(r_opt["result"]["objective"]["value"], 480)
+
+        # Unconfirmed file write via CLI is blocked by NovaPersonalAgent confirmation gate
+        r_run_blocked = cli.handle_input("/run print(1)")
+        self.assertFalse(r_run_blocked["ok"])
+        self.assertTrue(r_run_blocked["result"]["blocked_by_policy"])
+
+    def test_gatekeeper_optimize_and_safety_bounds(self) -> None:
+        gk = ConstitutionalZ3Gatekeeper(max_resource_cap=100, min_var_bound=5, domain="int")
+        res = gk.verify_and_solve("VARS: X, Y | X + Y <= 80; X >= 10 | MAXIMIZE: 2 * X + 7 * Y")
+        self.assertEqual(res["status"], "VERIFIED_OPTIMAL_SAFE")
+        self.assertEqual(res["solution"], {"X": 10, "Y": 70})
+        self.assertEqual(res["objective"]["value"], 510)
+
+        bad_obj = gk.verify_and_solve("VARS: X, Y | X + Y <= 80 | MAXIMIZE: __import__('os').system('id')")
+        self.assertEqual(bad_obj["status"], "REJECTED_AST_SECURITY")
+
 
 class UnifiedPipelineEscalationTests(unittest.TestCase):
     def test_method_c_and_d_escalation_in_pipeline(self) -> None:
