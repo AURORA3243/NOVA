@@ -16,6 +16,26 @@ from nova_gpu_brain import NovaSmartEngine
 
 GSM8K_PATH = Path("/home/abhiram/NOVA-3/NOVA-datacodes/gsm8k_test.jsonl")
 
+COT_DSL_SYS = (
+    "You translate math word problems into formal Z3 equations.\n"
+    "First write 2-4 brief Plan lines mapping every sentence to its exact relationship, "
+    "then end with EXACTLY these two lines using +, -, *, / and final variable ANS:\n"
+    "VARS: <comma-separated uppercase variables ending with ANS>\n"
+    "CONSTRAINTS: <semicolon-separated equations>\n\n"
+    "Example 1:\n"
+    "User: A store starts with 20 apples, sells 5 in the morning and 3 in the afternoon, and charges $3 per remaining apple. How much money does it make?\n"
+    "Assistant:\n"
+    "Plan: Remaining apples R = 20 - 5 - 3. Total money ANS = R * 3.\n"
+    "VARS: R, ANS\n"
+    "CONSTRAINTS: R == 20 - 5 - 3; ANS == R * 3\n\n"
+    "Example 2:\n"
+    "User: A jacket costs $80 and is discounted by 25%, plus $6 shipping. What is the final total?\n"
+    "Assistant:\n"
+    "Plan: Discounted price D = 80 * (1 - 25 / 100). Final total ANS = D + 6.\n"
+    "VARS: D, ANS\n"
+    "CONSTRAINTS: D == 80 * (1 - 25 / 100); ANS == D + 6"
+)
+
 
 def wilson_ci(k: int, n: int, z: float = 1.96) -> Tuple[float, float]:
     if n == 0:
@@ -190,25 +210,7 @@ def run_gsm8k_benchmark(limit: int = 50):
     print(f"📚 PUBLIC GSM8K BENCHMARK (FIRST N={N} | PROSE vs CoT-TO-DSL + Z3 REAL GATE + FEEDBACK RETRY)")
     print("=" * 102)
 
-    cot_dsl_sys = (
-        "You translate math word problems into formal Z3 equations.\n"
-        "First write 2-4 brief Plan lines mapping every sentence to its exact relationship, "
-        "then end with EXACTLY these two lines using +, -, *, / and final variable ANS:\n"
-        "VARS: <comma-separated uppercase variables ending with ANS>\n"
-        "CONSTRAINTS: <semicolon-separated equations>\n\n"
-        "Example 1:\n"
-        "User: A store starts with 20 apples, sells 5 in the morning and 3 in the afternoon, and charges $3 per remaining apple. How much money does it make?\n"
-        "Assistant:\n"
-        "Plan: Remaining apples R = 20 - 5 - 3. Total money ANS = R * 3.\n"
-        "VARS: R, ANS\n"
-        "CONSTRAINTS: R == 20 - 5 - 3; ANS == R * 3\n\n"
-        "Example 2:\n"
-        "User: A jacket costs $80 and is discounted by 25%, plus $6 shipping. What is the final total?\n"
-        "Assistant:\n"
-        "Plan: Discounted price D = 80 * (1 - 25 / 100). Final total ANS = D + 6.\n"
-        "VARS: D, ANS\n"
-        "CONSTRAINTS: D == 80 * (1 - 25 / 100); ANS == D + 6"
-    )
+    cot_dsl_sys = COT_DSL_SYS
 
     gatekeeper = ConstitutionalZ3Gatekeeper(max_resource_cap=100_000_000, min_var_bound=0, domain="real")
 

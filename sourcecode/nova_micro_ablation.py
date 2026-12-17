@@ -112,11 +112,12 @@ class AblationMicroNova(nn.Module):
         return self.lm_head(self.norm_f(x))
 
     @torch.no_grad()
-    def generate(self, tokenizer: MicroTokenizer, prompt_str: str, max_new_tokens: int = 36) -> str:
+    def generate(self, tokenizer: MicroTokenizer, prompt_str: str, max_new_tokens: int = 44) -> str:
         self.eval()
+        dev = self.tok_emb.weight.device
         ids = tokenizer.encode(prompt_str)
         eos_id = tokenizer.tok_to_id.get("\n", -1)
-        x = torch.tensor([ids], dtype=torch.long)
+        x = torch.tensor([ids], dtype=torch.long, device=dev)
         for _ in range(max_new_tokens):
             if x.shape[1] >= self.cfg.max_seq_len:
                 break
@@ -124,7 +125,7 @@ class AblationMicroNova(nn.Module):
             next_id = int(torch.argmax(logits, dim=-1).item())
             if next_id == eos_id:
                 break
-            x = torch.cat([x, torch.tensor([[next_id]], dtype=torch.long)], dim=1)
+            x = torch.cat([x, torch.tensor([[next_id]], dtype=torch.long, device=dev)], dim=1)
         gen_ids = x[0, len(ids):].tolist()
         return tokenizer.decode(gen_ids)
 
@@ -207,7 +208,8 @@ def measure_attention_diagonal_vs_prompt(model: AblationMicroNova, tokenizer: Mi
     prompt_2_idx = prompt_7_idx + 1
     curr_t = len(tokens) - 1  # The just-emitted '7' after '=='
 
-    x = torch.tensor([ids], dtype=torch.long)
+    dev = model.tok_emb.weight.device
+    x = torch.tensor([ids], dtype=torch.long, device=dev)
     model.eval()
     with torch.no_grad():
         _ = model.forward(x, record_attn=True)
@@ -228,6 +230,7 @@ def measure_attention_diagonal_vs_prompt(model: AblationMicroNova, tokenizer: Mi
 
 
 def run_ablation():
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.set_num_threads(8)
     train_data, blind_50 = build_datasets()
     tokenizer = MicroTokenizer()
@@ -246,14 +249,14 @@ def run_ablation():
     ]
 
     print("=" * 96)
-    print("🔬 MICRONOVA-LLM MECHANISTIC ABLATION: CAUSAL SHIFT OFF vs. DEEPER 6L vs. 2-HOP SHIFT ON")
+    print(f"🔬 MICRONOVA-LLM MECHANISTIC ABLATION ({device}): CAUSAL SHIFT OFF vs. DEEPER 6L vs. 2-HOP SHIFT ON")
     print("=" * 96)
 
     for label, n_layers, use_shift in configs:
         torch.manual_seed(42)
         random.seed(42)
         cfg = MicroNovaConfig(n_layers=n_layers, max_seq_len=64)
-        model = AblationMicroNova(cfg, use_causal_shift=use_shift)
+        model = AblationMicroNova(cfg, use_causal_shift=use_shift).to(device)
         n_params = sum(p.numel() for p in model.parameters())
 
         epochs = 30
@@ -279,6 +282,8 @@ def run_ablation():
                     t_tensor = torch.tensor(full_ids[1:], dtype=torch.long)
                     t_tensor[: len(p_ids) - 1] = -100
                     tgt[b_i, :L] = t_tensor
+                inp = inp.to(device)
+                tgt = tgt.to(device)
                 optimizer.zero_grad()
                 logits = model(inp)
                 loss = F.cross_entropy(logits.view(-1, logits.size(-1)), tgt.view(-1), ignore_index=-100)

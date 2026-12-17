@@ -36,7 +36,7 @@ NOVA-3 is a local neuro-symbolic reasoning engine, hardened personal-agent stack
 - **Causal Ablation Suites ([`nova_micro_ablation.py`](sourcecode/nova_micro_ablation.py), [`nova_rigorous_study.py`](sourcecode/nova_rigorous_study.py)):** Mechanistic ablations comparing causal shift on/off and Layer-15 attention head interventions.
 
 ### Hardened Personal Agent & Unified CLI (`nova_personal_agent.py`, `nova_cli.py`)
-- **Unified Production CLI ([`nova_cli.py`](sourcecode/nova_cli.py)):** Single REPL and `--query` entrypoint combining `NovaPersonalAgent` (`/allocate`, `/remind`, `/write`, `/read`, `/run`), `SafeCalculator`, `SandboxedSensorium`, resident `0.5B` Dual-LoRA (`nova_main.py`), `Z3GraphOfThoughtsEngine` (`Int` & `Real`), natural-language or DSL `/opt` (`z3.Optimize`), optional `--teacher` (`1.5B` Split-VRAM), and `/sleep` consolidation.
+- **Unified Production CLI ([`nova_cli.py`](sourcecode/nova_cli.py)):** Single REPL and `--query` entrypoint combining `NovaPersonalAgent` (`/allocate`, `/remind`, `/write`, `/read`, `/run`), `SafeCalculator`, `SandboxedSensorium`, resident `0.5B` Dual-LoRA (`nova_main.py`), `Z3GraphOfThoughtsEngine` (auto `Int` / `Real` selection + direct-DSL `/solve` without LLM), Strict `Z3 == Prose` `/consensus` (`--consensus`), natural-language or DSL `/opt` (`z3.Optimize`), optional `--teacher` (`1.5B` Split-VRAM), and `/sleep` consolidation.
 - **Confirmation & Side-Effect Gating:** Displays parsed equations/DSL and `[repaired]` status; blocks file writes and reminders until explicit raw-user confirmation (`is_explicit_user_confirmation`).
 - **Workspace Containment:** Enforces `os.path.realpath` + `os.path.commonpath` + symlink-traversal checks inside `sourcecode/agent_workspace/`.
 - **Sandboxed `run_script` (`bwrap`):** Host script execution is disabled by default (`allow_script_execution=False`). When opted in and confirmed by raw user input, executes inside Bubblewrap with `--ro-bind / /`, `--tmpfs /tmp`, `--tmpfs /home` (plus read-only venv bind if Python resides under `/home`), `--bind agent_workspace agent_workspace`, `--unshare-net`, `--unshare-pid`, `--new-session`, `--die-with-parent`, `python -I`, timeout caps, and `RLIMIT_CPU` / `RLIMIT_AS`.
@@ -85,7 +85,7 @@ Evaluated via [`nova_gsm8k_eval.py`](sourcecode/nova_gsm8k_eval.py) on the first
 | **6. Reconciled Z3 (Discrepancy Audit)** | `23/50` (`46.0%`) | `[33.0%, 59.6%]` | `12/50` (`24.0%`) | `15/50` (`30.0%`) |
 | **7. Strict `Z3 == Prose` Consensus** | `19/50` (`38.0%`) | `[25.9%, 51.8%]` | **`1/50` (`2.0%`)** | `30/50` (`60.0%`) |
 
-*(Key Trade-Off: Without GSM8K-specific fine-tuning, `1.5B` raw prose solves more open-domain problems (`60.0%` vs `48.0%`) because procedural stories resist one-shot equation translation; however, exact `z3.Real` gating cuts silent wrong answers nearly in half (`40.0%` → `18.0%` pass 1 / `22.0%` retry), and requiring **Strict `Z3 == Prose` Consensus** cuts silent errors **20×** down to **`1/50` (`2.0%`, `95.0%` precision)**.)*
+*(Key Trade-Off: Without GSM8K-specific fine-tuning, `1.5B` raw prose solves more open-domain problems (`60.0%` vs `48.0%`) because procedural stories resist one-shot equation translation; however, exact `z3.Real` gating cuts silent wrong answers nearly in half (`40.0%` → `18.0%` pass 1 / `22.0%` retry), and requiring **Strict `Z3 == Prose` Consensus** cuts silent errors **20×** down to **`1/50` (`2.0%`, `95.0%` precision)**. Additionally, fine-tuning a mixed-precision `0.5B` LoRA via [`nova_gsm8k_train_lora.py`](sourcecode/nova_gsm8k_train_lora.py) on `58` Z3+Gold-verified trajectories distilled from strictly disjoint `gsm8k_train.jsonl` lifts `0.5B` on blind `gsm8k_test.jsonl[:50]` from `9/50` (`18.0%`) to `14/50` (`28.0%`) pass-1 and **`16/50` (`32.0%`)** with retry, surpassing raw `0.5B` prose `10/50` (`20.0%`).)*
 
 ### 4. MicroNovaLLM 2-Hop Causal Shift ($N=50$ Blind Integer Stress Test)
 Evaluated via [`nova_micro_llm.py`](sourcecode/nova_micro_llm.py) (`--benchmark`, 935,040 parameters with symmetric 2-hop Q/K shift, CUDA `17.7s`):
@@ -127,7 +127,8 @@ NOVA-3/
 │   ├── nova_micro_llm.py             # From-scratch 2-Hop Causal Q/K Shift Transformer + Z3 benchmark
 │   ├── nova_micro_ablation.py        # Causal shift ON/OFF & depth ablation on MicroNovaLLM
 │   ├── nova_blind_holdout_eval.py    # Zero-leakage N=50 structural holdout benchmark (AST-safe)
-│   ├── nova_gsm8k_eval.py            # Public GSM8K N=50 CoT-to-DSL + Z3 Real benchmark
+│   ├── nova_gsm8k_eval.py            # Public GSM8K N=50 CoT-to-DSL + Z3 Real + Consensus benchmark
+│   ├── nova_gsm8k_train_lora.py      # Disjoint gsm8k_train distillation + mixed-precision 0.5B LoRA SFT
 │   ├── nova_ablation_ladder.py       # 5-rung pure-NL ablation ladder
 │   ├── nova_rigorous_study.py        # N=60 error taxonomy & Layer-15 causal head-ablation study
 │   ├── nova_engine.py                # Ollama/Constitutional Z3 orchestrator & SFT sample logger
@@ -146,8 +147,8 @@ NOVA-3/
 ## Limitations
 
 1. **Pretrained Backbone Scope:** The verification, routing, and Layer-15 interpretability components build on pretrained `Qwen2.5-0.5B/1.5B` weights; only `MicroNovaLLM` was trained from scratch.
-2. **Consistency vs. Semantic Equivalence:** Z3 checks internal algebraic consistency, positivity, and uniqueness of compiled equations (`0/50` verified-but-wrong on the blind `N=50` structural holdout Full Stack; `10/50` / `20.0%` on un-tuned GSM8K `1.5B` CoT-to-DSL + Retry), not whether the natural-language translation itself faithfully captured every English nuance.
-3. **Domain Scope:** The symbolic DSL compiler targets linear/rational arithmetic (`LIA` / `LRA` via `z3.Int` and `z3.Real`) and does not cover stateful loops or procedural simulation (`nova_gsm8k_eval.py` shows `34.0%` abstention on un-tuned open-domain GSM8K stories).
+2. **Consistency vs. Semantic Equivalence:** Z3 checks internal algebraic consistency, positivity, and uniqueness of compiled equations (`0/50` verified-but-wrong on the blind `N=50` structural holdout Full Stack; `11/50` / `22.0%` on un-tuned GSM8K `1.5B` CoT-to-DSL + Retry, or `1/50` / `2.0%` under Strict `Z3 == Prose` Consensus), not whether the natural-language translation itself faithfully captured every English nuance.
+3. **Domain Scope:** The symbolic DSL compiler targets linear/rational arithmetic (`LIA` / `LRA` via `z3.Int` and `z3.Real`) and does not cover stateful loops or procedural simulation (`nova_gsm8k_eval.py` shows `30.0%` abstention on un-tuned open-domain GSM8K stories).
 
 ---
 

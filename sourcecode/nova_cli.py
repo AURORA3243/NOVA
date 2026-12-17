@@ -172,6 +172,99 @@ class UnifiedNovaCLI:
         raw = self.main_system.tokenizer.decode(out[0, inp.input_ids.shape[1] :], skip_special_tokens=True).strip()
         return Z3GraphOfThoughtsEngine._normalize_syntax(raw)
 
+    def _solve_prose_number(self, problem: str) -> Optional[float]:
+        """Runs step-by-step prose solving on Teacher 1.5B (if enabled) or resident base 0.5B."""
+        if self.enable_teacher:
+            teacher = self._get_teacher()
+            txt, _ = teacher.generate_fast(
+                [
+                    {"role": "system", "content": "Solve step by step concisely. End your answer with #### <number>."},
+                    {"role": "user", "content": problem},
+                ],
+                max_tokens=220,
+            )
+        elif self.main_system is not None:
+            import torch
+
+            msgs = [
+                {"role": "system", "content": "Solve step by step concisely. End your answer with #### <number>."},
+                {"role": "user", "content": problem},
+            ]
+            p_str = self.main_system.tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+            inp = self.main_system.tokenizer(p_str, return_tensors="pt").to(self.main_system.device)
+            ctx = (
+                self.main_system.model.disable_adapter()
+                if hasattr(self.main_system.model, "disable_adapter")
+                else contextlib.nullcontext()
+            )
+            with ctx, torch.no_grad():
+                out = self.main_system.model.generate(
+                    **inp,
+                    max_new_tokens=220,
+                    do_sample=False,
+                    eos_token_id=self.main_system.tokenizer.eos_token_id,
+                    pad_token_id=self.main_system.tokenizer.eos_token_id,
+                )
+            txt = self.main_system.tokenizer.decode(out[0, inp.input_ids.shape[1] :], skip_special_tokens=True).strip()
+        else:
+            return None
+
+        m = re.search(r"####\s*\$?([-+]?[\d,]+(?:\.\d+)?)", txt)
+        if m:
+            return float(m.group(1).replace(",", ""))
+        clean = re.sub(r"[\*\_\\\(\)\[\]\$]", " ", txt)
+        nums = re.findall(r"[-+]?\d[\d,]*(?:\.\d+)?", clean)
+        if not nums:
+            return None
+        try:
+            return float(nums[-1].replace(",", ""))
+        except ValueError:
+            return None
+
+    def solve_strict_consensus(self, problem: str) -> Dict[str, Any]:
+        """Requires both Z3-verified DSL and step-by-step prose solving to agree within 1e-2."""
+        needs_real = bool(
+            re.search(r"(?:\d+\.\d+|%|half|third|fourth|quarter|ratio|fraction|average|discount|/)", problem, re.I)
+        )
+        z3_res = self.solve_dsl_problem(problem, use_real=needs_real)
+        if z3_res.get("status") != "VERIFIED" or not z3_res.get("solution"):
+            return {
+                "route": "STRICT_CONSENSUS",
+                "ok": False,
+                "result": z3_res,
+                "output": f"[UNVERIFIED — {z3_res.get('status')}] {z3_res.get('reason', 'could not verify DSL')}",
+            }
+
+        sol = z3_res["solution"]
+        z3_val = float(sol["ANS"]) if "ANS" in sol else float(list(sol.values())[-1])
+        prose_val = self._solve_prose_number(problem)
+        if prose_val is None:
+            return {
+                "route": "STRICT_CONSENSUS",
+                "ok": False,
+                "z3_value": z3_val,
+                "prose_value": None,
+                "result": z3_res,
+                "output": f"[ABSTAINED — NO PROSE NUMBER] Z3={z3_val:g} {sol}\nDSL: {z3_res.get('dsl')}",
+            }
+        if abs(z3_val - prose_val) <= 1e-2:
+            return {
+                "route": "STRICT_CONSENSUS",
+                "ok": True,
+                "z3_value": z3_val,
+                "prose_value": prose_val,
+                "result": z3_res,
+                "output": f"[CONSENSUS VERIFIED (Z3 == Prose == {z3_val:g})] {sol}\nDSL: {z3_res.get('dsl')}",
+            }
+        return {
+            "route": "STRICT_CONSENSUS",
+            "ok": False,
+            "z3_value": z3_val,
+            "prose_value": prose_val,
+            "result": z3_res,
+            "output": f"[CONFLICT — Z3={z3_val:g} vs Prose={prose_val:g}] Refusing unagreed answer.\nDSL: {z3_res.get('dsl')}",
+        }
+
     def handle_input(self, user_input: str, raw_confirmation: Optional[str] = None) -> Dict[str, Any]:
         stripped = user_input.strip()
         low = stripped.lower()
@@ -247,6 +340,16 @@ class UnifiedNovaCLI:
             res = run_sleep_phase_consolidation(dry_run=(self.main_system is None))
             return {"route": "SLEEP_CONSOLIDATION", "ok": bool(res.get("ok")), "output": json.dumps(res)}
 
+        if low.startswith("/consensus "):
+            prob = stripped.split(" ", 1)[1].strip()
+            if self.main_system is None and not self.enable_teacher:
+                return {
+                    "route": "STRICT_CONSENSUS",
+                    "ok": False,
+                    "output": "Strict Z3==Prose consensus requires loaded LLM weights (omit --no-llm).",
+                }
+            return self.solve_strict_consensus(prob)
+
         if low.startswith(("/solve ", "/real ")):
             prob = stripped.split(" ", 1)[1].strip()
             needs_real = low.startswith("/real ") or bool(
@@ -307,6 +410,7 @@ def main(argv=None) -> int:
     parser.add_argument("--allow-scripts", action="store_true", help="Opt-in to bwrap-sandboxed script execution")
     parser.add_argument("--confirm", action="store_true", help="Explicit user confirmation for --query side-effects")
     parser.add_argument("--no-llm", action="store_true", help="Run fast deterministic tools without loading weights")
+    parser.add_argument("--consensus", action="store_true", help="Require Strict Z3 == Prose consensus on natural-language queries")
     args = parser.parse_args(argv)
 
     cli = UnifiedNovaCLI(
@@ -315,7 +419,8 @@ def main(argv=None) -> int:
         load_llm=not args.no_llm,
     )
     if args.query:
-        res = cli.handle_input(args.query, raw_confirmation=("yes" if args.confirm else None))
+        q_in = f"/consensus {args.query}" if args.consensus and not args.query.strip().startswith("/") else args.query
+        res = cli.handle_input(q_in, raw_confirmation=("yes" if args.confirm else None))
         print(res["output"])
         return 0 if res.get("ok") else 1
     cli.repl()

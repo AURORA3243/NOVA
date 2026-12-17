@@ -161,6 +161,17 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
         self.assertTrue(r_direct_dsl["ok"])
         self.assertEqual(r_direct_dsl["result"]["solution"], {"X": 6, "Y": 4})
 
+        # Strict Z3 == Prose consensus & conflict detection
+        with patch.object(cli, "solve_dsl_problem", return_value={"status": "VERIFIED", "solution": {"ANS": 60}, "dsl": "P == 60"}):
+            with patch.object(cli, "_solve_prose_number", return_value=60.0):
+                r_agree = cli.solve_strict_consensus("Discounted price")
+                self.assertTrue(r_agree["ok"])
+                self.assertIn("CONSENSUS VERIFIED", r_agree["output"])
+            with patch.object(cli, "_solve_prose_number", return_value=75.0):
+                r_conflict = cli.solve_strict_consensus("Discounted price")
+                self.assertFalse(r_conflict["ok"])
+                self.assertIn("CONFLICT", r_conflict["output"])
+
     def test_gatekeeper_optimize_and_safety_bounds(self) -> None:
         gk = ConstitutionalZ3Gatekeeper(max_resource_cap=100, min_var_bound=5, domain="int")
         res = gk.verify_and_solve("VARS: X, Y | X + Y <= 80; X >= 10 | MAXIMIZE: 2 * X + 7 * Y")

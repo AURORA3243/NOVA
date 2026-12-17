@@ -78,6 +78,8 @@ Evaluated via [nova_gsm8k_eval.py](../sourcecode/nova_gsm8k_eval.py) on the firs
 
 **Findings:** On un-tuned open-domain stories, raw `1.5B` prose achieves higher recall (`60.0%` vs `48.0%`) because procedural multi-step phrasing resists one-shot equation translation; however, exact `z3.Real` gating cuts `1.5B` silent errors nearly in half (`40.0%` → `18.0%` pass-1 / `22.0%` with retry), and requiring **Strict `Z3 == Prose` Consensus** drops silent wrong answers **20×**—from `40.0%` (`20/50`) down to **`2.0%` (`1/50`, `19/20` = `95.0%` precision)**.
 
+**Disjoint GSM8K-Train LoRA Experiment ([nova_gsm8k_train_lora.py](../sourcecode/nova_gsm8k_train_lora.py)):** Using strictly zero-overlap `gsm8k_train.jsonl` (`7,473` train vs `1,319` test, `overlap: 0`), distilling `58` Z3+Gold-verified `CoT-to-DSL` trajectories (`47/160` from `0.5B` + `11` from `1.5B`) and fine-tuning a mixed-precision `0.5B` LoRA (`3` epochs, loss `0.2249 → 0.1359`, gradient checkpointing) lifted `0.5B` on blind `gsm8k_test.jsonl[:50]` from `9/50` (`18.0%`) to **`14/50` (`28.0%`, pass-1)** and **`16/50` (`32.0%`, retry, CI `[20.8%, 45.8%]`)**—surpassing raw `0.5B` prose (`10/50` / `20.0%`) while cutting `0.5B` abstentions (`50.0% → 12.0%`), with `0.5B` verified-wrong errors rising (`32.0% → 56.0%`) on harder unseen stories.
+
 ### Study 3: Methods A–D Blueprint Evaluation on Narrow `LoRA v2` (`N=60`)
 Evaluated via [nova_autonomous_evolution.py](../sourcecode/nova_autonomous_evolution.py) without prompt-total heuristics (`181.02s` total):
 
@@ -91,7 +93,7 @@ Evaluated via [nova_autonomous_evolution.py](../sourcecode/nova_autonomous_evolu
 
 ### Study 4: `MicroNovaLLM` 2-Hop Causal Q/K Shift (`N=50` Blind Integer Test)
 - **Standalone 2-Hop Causal Shift ([nova_micro_llm.py](../sourcecode/nova_micro_llm.py) `--benchmark`, `935,040` params, zero MLP dropout, `max_new_tokens=44`):** `3.81e-06` stateful KV-cache max logit diff and **`50/50` (`100.0%`)** blind integer exact match (`17.7s` CUDA train + eval; earlier `max_new_tokens=36` CPU run scored `49/50` / `98.0%`).
-- **Controlled Ablation ([nova_micro_ablation.py](../sourcecode/nova_micro_ablation.py), `dropout=0.15` in `AblationBlock`, 30 epochs):** Standard 4-Layer (`771k`) scored `43/50` (`86.0%`), Deeper 6-Layer (`1.15M`) scored `46/50` (`92.0%`), and 2-Hop Shift (`869k`, `dropout=0.15`) scored `41/50` (`82.0%`), showing sensitivity of induction grokking to residual dropout at 30 epochs.
+- **Controlled Ablation ([nova_micro_ablation.py](../sourcecode/nova_micro_ablation.py), `dropout=0.15` in `AblationBlock`, 30 epochs, CUDA):** With CUDA + `max_new_tokens=44`, Standard 4-Layer (`771k`, `11.1s`) scored `39/50` (`78.0%`), Deeper 6-Layer (`1.15M`, `15.2s`) scored `46/50` (`92.0%`), and 2-Hop Shift (`869k`, `12.5s`) matched 6-Layer at **`46/50` (`92.0%`)** with `0/50` multi-digit self-loop errors and `0.0003` self-diagonal attention (vs `0.0397` / `0.0665`).
 
 ### Study 5: `N=60` 4-Rung Error Taxonomy & `N=50` Layer-15 Causal Head Ablation
 Evaluated via [nova_rigorous_study.py](../sourcecode/nova_rigorous_study.py) (`391.37s` total runtime on RTX 3050 CUDA):
