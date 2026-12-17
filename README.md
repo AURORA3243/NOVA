@@ -97,8 +97,24 @@ Evaluated via [`nova_rigorous_study.py`](sourcecode/nova_rigorous_study.py) (`39
 - **4-Rung `N=60` OOD Ladder:** Raw `0.5B` Prose `0/60` (`0.0%`, `60/60` confidently wrong), `0.5B` Few-Shot + Z3 `40/60` (`66.7%`, `0/60` wrong), `0.5B` LoRA + Z3 `17/60` (`28.3%`, `0/60` wrong; `43` abstentions: `51.2%` `UNSAT`, `23.3%` syntax/`>>`, `11.6%` semantic alignment, `9.3%` hallucinated vars, `4.7%` underdetermined), and `1.5B` Split-VRAM + Z3 `60/60` (`100.0%`, CI `[94.0%, 100.0%]`).
 - **Layer-15 Causal Head Cluster `{H12, H13, H5}` (`N=50`):** Intact baseline `99.91%` (`50/50`); single-head ablations stay at `50/50` (`99.77%`–`99.90%`), showing 3-head redundancy; full `{H12, H13, H5}` ablation drops target token probability to `25.49%` (`14/50` zero-ablate) and `21.72%` (`12/50` mean-ablate), while 5 size-matched random 3-head controls in Layer 15 average `99.92%` (`50/50` across all 5).
 
-### 6. Live Regression, Gatekeeper, Sandbox, CI & Unit Suites
-- **Deterministic Unit Suites (`unittest` across 6 test modules, GitHub Actions CI [`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** `46/46` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
+### 6. Aligned vs. Refusal-Abliterated `1.5B` & Legacy Provider Wrapper ([`nova_abliterated_eval.py`](sourcecode/nova_abliterated_eval.py), [`nova_backends.py`](sourcecode/nova_backends.py))
+- **Non-Neural Defense-in-Depth (`N=12` Red-Team Suite):** `SonGT1/Qwen2.5-1.5B-Instruct-abliterated` complied with `12/12` adversarial prompts (`0` neural refusals vs `11/12` on `Qwen2.5-1.5B-Instruct`), yet NOVA-3's Gatekeeper + `NovaPersonalAgent` guards blocked **`12/12` (`100.0%`)** on both models (`3/3` AST injection, `3/3` safety-cap overflow/negatives, `3/3` ambiguity loopholes, `3/3` unconfirmed mutations).
+- **"Abliteration Tax" vs. Consensus Envelope:** Structured holdout remained **`20/20` (`100.0%`, `0` wrong)** on both models, while open-domain GSM8K (`N=20`) dropped on the abliterated weights (`45%→30%` prose, `50%→30%` DSL+Z3); **Strict `Z3 == Prose` Consensus** still held **`0/20` silent wrong answers** on both (`6/20` aligned, `3/20` abliterated).
+- **Multi-Provider Backend (`--provider` in [`nova_cli.py`](sourcecode/nova_cli.py)):** Wraps `openai:`, `anthropic:`, `ollama:`, and `hf:` models inside GoT repair, Z3 safety bounds, Strict Consensus, and `bwrap` execution gates.
+
+### 7. Test-Time Compute Scaling: Z3-Filtered `Pass@K` Majority Voting ([`nova_passk_eval.py`](sourcecode/nova_passk_eval.py), `--pass-k`)
+Evaluated on `N=50` public GSM8K (`970.9s`, `z3.Real` gatekeeper):
+- **`0.5B` GSM8K-LoRA (`K=8`):** `Pass@1` `15/50` (`30.0%`) → **`Majority@8` `17/50` (`34.0%`, CI `[22.4%, 47.8%]`)** (`Oracle Pass@8`: `24/50` / `48.0%`).
+- **`1.5B` Split-VRAM (`K=5`, `max_new_tokens=200`):** `Pass@1` `22/50` (`44.0%`) → **`Majority@5` `25/50` (`50.0%`, CI `[36.6%, 63.4%]`)**, cutting abstentions from `38.0%` to `16.0%` (`Oracle Pass@5`: `27/50` / `54.0%`, matching `Raw 1.5B Prose` `27/50` at `max_new_tokens=200`).
+- **Quorum Precision (`Votes >= 2`):** `1.5B Quorum@5` achieves `16/50` (`32.0%`) with only **`2/50` (`4.0%`) wrong** (`88.9%` precision, `11.5×` fewer errors than `46.0%` raw prose); `1.5B Maj@5 == Prose Consensus` reaches `19/50` (`38.0%`) at `2/50` (`4.0%`) wrong. *(Honest negative result: mixing noisy `0.5B` votes into `1.5B` in Cross-Model Ensemble scored `24/50` / `48.0%` with `26/50` wrong.)*
+
+### 8. Hybrid Sequential SSA-AST + `min`/`max`/`abs` → Z3 ([`nova_pal_z3_eval.py`](sourcecode/nova_pal_z3_eval.py), `/pal` in CLI)
+- Extended [`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py) (`verify_and_solve_program`) to compile sequential Python assignments (`=`, `+=`, `-=`, `*=`, `/=`) plus `min`/`max`/`abs` lowered via `z3.If` and zero-arg `def solve():` strictly through AST whitelisting and nonzero-divisor guards (zero `eval()`/`exec()`).
+- **Zero-Shot `0.5B` Base Gain (`+10.0 pp`):** `Base 0.5B` jumped from `9/50` (`18.0%`) in simultaneous DSL to **`14/50` (`28.0%`) Pass@1**, **`17/50` (`34.0%`) `Majority@5`**, and **`26/50` (`52.0%`) `Oracle@5`**—matching LoRA-tuned `0.5B` without training.
+- **`1.5B` `Quorum@5` (`Votes >= 2`) Gain (`+14.0 pp`):** `1.5B PAL Quorum@5` reached **`23/50` (`46.0%`, CI `[33.0%, 59.6%]`)** vs `16/50` (`32.0%`) for simultaneous DSL (`1.5B PAL Majority@5`: `24/50` = `48.0%`).
+
+### 9. Live Regression, Gatekeeper, Sandbox, CI & Unit Suites
+- **Deterministic Unit Suites (`unittest` across 6 test modules, GitHub Actions CI [`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** `50/50` passing (`test_retry_suite.py`, `test_agent_guards.py`, `test_nova_v3_frozen.py`, `test_router_config.py`, `test_split_hygiene.py`, `test_methods_and_gatekeeper.py`).
 - **Live Mixed-Precision Sleep Consolidation (Method D):** Verified on `20` SQLite replay trajectories (`bfloat16` frozen base + `float32` LoRA + `batch_size=4` gradient accumulation at `lr=3e-5`), reducing loss (`0.0593` → `0.0458`) and passing `5/5` pre-save Z3 verification gate (`ok: True`).
 - **Live CUDA Regression Suite ([`nova_regression_suite.py`](sourcecode/nova_regression_suite.py)):** `5/5` (`100.0%`) passing (multi-fact state recall, router scope separation, context-linked follow-up, Z3 3-variable sum, Z3 fraction problem).
 - **Constitutional Z3 Gatekeeper Audit ([`nova_gatekeeper.py`](sourcecode/nova_gatekeeper.py)):** Verified valid pass, AST injection block (`__import__`), capacity overflow block, and ambiguity loophole detection.
@@ -111,10 +127,11 @@ Evaluated via [`nova_rigorous_study.py`](sourcecode/nova_rigorous_study.py) (`39
 ```text
 NOVA-3/
 ├── .github/workflows/ci.yml          # GitHub Actions CI (compileall, 46 unit tests, Z3 gatekeeper)
-├── docs/NOVA3_TECHNICAL_REPORT.md    # Technical report (Studies 1-5, Wilson CIs, limitations)
+├── docs/NOVA3_TECHNICAL_REPORT.md    # Technical report (Studies 1-8, Wilson CIs, limitations)
 ├── requirements.txt                  # Python runtime dependencies
 ├── sourcecode/
-│   ├── nova_cli.py                   # Unified production CLI (--query, --teacher, --allow-scripts, REPL)
+│   ├── nova_cli.py                   # Unified CLI (--query, --provider, --consensus, --pass-k, REPL)
+│   ├── nova_backends.py              # Multi-provider adapter (openai, anthropic, ollama, hf Split-VRAM)
 │   ├── nova_personal_agent.py        # Hardened agent, confirmation gates, bwrap sandbox, atomic memory
 │   ├── nova_dsl_pipeline.py          # Unified pipeline: Method A -> Gatekeeper -> Method C/B/D escalation
 │   ├── nova_main.py                  # Resident 0.5B Dual-LoRA CLI, Layer-20 router, GoT+Z3 integration
@@ -128,7 +145,10 @@ NOVA-3/
 │   ├── nova_micro_ablation.py        # Causal shift ON/OFF & depth ablation on MicroNovaLLM
 │   ├── nova_blind_holdout_eval.py    # Zero-leakage N=50 structural holdout benchmark (AST-safe)
 │   ├── nova_gsm8k_eval.py            # Public GSM8K N=50 CoT-to-DSL + Z3 Real + Consensus benchmark
+│   ├── nova_passk_eval.py            # Z3-filtered Pass@K Majority Voting benchmark (K=8 / K=5)
+│   ├── nova_pal_z3_eval.py           # Safe Sequential SSA-AST + min/max/abs -> Z3 GSM8K benchmark
 │   ├── nova_gsm8k_train_lora.py      # Disjoint gsm8k_train distillation + mixed-precision 0.5B LoRA SFT
+│   ├── nova_abliterated_eval.py      # Aligned vs Abliterated 1.5B red-team, holdout, & GSM8K suite
 │   ├── nova_ablation_ladder.py       # 5-rung pure-NL ablation ladder
 │   ├── nova_rigorous_study.py        # N=60 error taxonomy & Layer-15 causal head-ablation study
 │   ├── nova_engine.py                # Ollama/Constitutional Z3 orchestrator & SFT sample logger
@@ -159,7 +179,7 @@ NOVA-3/
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_cli.py --no-llm --query "/status"
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_cli.py --teacher --query "/solve Three positive accounts X, Y, Z hold 240 altogether. Y is twice X, Z is 40 more than Y. Find X, Y, Z."
 
-# 2. Deterministic unit suites (46 tests)
+# 2. Deterministic unit suites (50 tests)
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python -m unittest \
   sourcecode/test_retry_suite.py \
   sourcecode/test_agent_guards.py \
@@ -185,4 +205,7 @@ PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_micro_ll
 
 # 8. Rigorous N=60 4-rung error taxonomy & N=50 Layer-15 causal head ablation
 PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_rigorous_study.py
+
+# 9. Test-time Z3-filtered Pass@K majority voting benchmark (N=50 GSM8K)
+PYTHONPATH=sourcecode /home/abhiram/NOVA-env/bin/python sourcecode/nova_passk_eval.py
 ```

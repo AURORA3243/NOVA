@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any
 from z3 import Int, Real, RealVal, Solver, sat, unsat, unknown, Or
+from nova_gatekeeper import z3_val_to_python
 
 
 TOKEN_SPEC = [
@@ -358,13 +359,7 @@ class DomainScopedZ3Verifier:
 
         model = solver.model()
         raw_model_vals = {name: model[z3_vars[name]] for name in var_names}
-        sol: Dict[str, Any] = {}
-        for name, val in raw_model_vals.items():
-            if is_real:
-                frac = val.as_fraction()
-                sol[name] = int(frac) if frac.denominator == 1 else round(float(frac), 6)
-            else:
-                sol[name] = val.as_long()
+        sol: Dict[str, Any] = {name: z3_val_to_python(val, is_real) for name, val in raw_model_vals.items()}
 
         if require_unique:
             solver.push()
@@ -373,14 +368,7 @@ class DomainScopedZ3Verifier:
             alt_sol = None
             if alt_check == sat:
                 alt_m = solver.model()
-                alt_sol = {}
-                for name in var_names:
-                    av = alt_m[z3_vars[name]]
-                    if is_real:
-                        af = av.as_fraction()
-                        alt_sol[name] = int(af) if af.denominator == 1 else round(float(af), 6)
-                    else:
-                        alt_sol[name] = av.as_long()
+                alt_sol = {name: z3_val_to_python(alt_m[z3_vars[name]], is_real) for name in var_names}
             solver.pop()
 
             if alt_check == sat:

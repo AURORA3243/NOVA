@@ -28,7 +28,7 @@ jobs:
         run: |
           python -m compileall -q sourcecode
 
-      - name: Run deterministic unit suites (46 tests)
+      - name: Run deterministic unit suites (50 tests)
         env:
           PYTHONPATH: sourcecode
         run: |

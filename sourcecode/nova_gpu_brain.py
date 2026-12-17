@@ -2,6 +2,7 @@ import os
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 import ast
+import contextlib
 import gc
 import json
 import operator
@@ -82,8 +83,9 @@ class NovaSmartEngine:
     all 28 Transformer compute layers in float16 on the RTX 3050 (~2.35 GB VRAM).
     """
 
-    def __init__(self):
+    def __init__(self, model_id: str = SMART_MODEL_ID):
         t0 = time.perf_counter()
+        self.model_id = model_id
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -91,11 +93,11 @@ class NovaSmartEngine:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         dev_name = torch.cuda.get_device_name(0) if self.device == "cuda" else "CPU"
         print(f"[*] Hardware Accelerator: {self.device.upper()} ({dev_name})")
-        print(f"[*] Loading {SMART_MODEL_ID} with Split-VRAM Architecture for 4GB RTX 3050...")
+        print(f"[*] Loading {model_id} with Split-VRAM Architecture for 4GB RTX 3050...")
 
-        self.tokenizer = AutoTokenizer.from_pretrained(SMART_MODEL_ID, cache_dir=WEIGHTS_DIR)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id, cache_dir=WEIGHTS_DIR)
         self.model = AutoModelForCausalLM.from_pretrained(
-            SMART_MODEL_ID, cache_dir=WEIGHTS_DIR, dtype=torch.float16, low_cpu_mem_usage=True
+            model_id, cache_dir=WEIGHTS_DIR, dtype=torch.float16, low_cpu_mem_usage=True
         ).eval()
 
         if self.device == "cuda":
@@ -128,14 +130,14 @@ class NovaSmartEngine:
         self.web_vault = WebKnowledgeVault()
         self.episodic_memory = deque(maxlen=6)
         vram_mb = round(torch.cuda.memory_allocated(0) / (1024 * 1024), 1) if self.device == "cuda" else 0
-        print(f"[+] {SMART_MODEL_ID} Ready on RTX 3050 in {time.perf_counter() - t0:.2f}s! (Active VRAM: {vram_mb} MB / 3720 MB)")
+        print(f"[+] {model_id} Ready on RTX 3050 in {time.perf_counter() - t0:.2f}s! (Active VRAM: {vram_mb} MB / 3720 MB)")
 
     def get_sqlite_facts(self) -> Dict[str, str]:
-        with sqlite3.connect(DB_PATH) as conn:
+        with contextlib.closing(sqlite3.connect(DB_PATH)) as conn:
             return dict(conn.execute("SELECT fact_key, fact_value FROM personal_facts").fetchall())
 
     def save_sqlite_fact(self, key: str, val: str):
-        with sqlite3.connect(DB_PATH) as conn:
+        with contextlib.closing(sqlite3.connect(DB_PATH)) as conn:
             conn.execute(
                 "INSERT INTO personal_facts (fact_key, fact_value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) "
                 "ON CONFLICT(fact_key) DO UPDATE SET fact_value=excluded.fact_value, updated_at=CURRENT_TIMESTAMP",

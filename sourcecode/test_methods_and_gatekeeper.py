@@ -111,6 +111,62 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
         self.assertEqual(res["status"], "VERIFIED_UNIQUE_SAFE")
         self.assertEqual(res["solution"], {"P": 60, "ANS": 66.5})
 
+        # Nonlinear irrational root (AlgebraicNumRef) handled cleanly without as_fraction AttributeError
+        irr = gk.verify_and_solve("VARS: X, Y | X * X == 20; Y == X + 1")
+        self.assertEqual(irr["status"], "VERIFIED_UNIQUE_SAFE")
+        self.assertAlmostEqual(irr["solution"]["X"], 4.472136, places=4)
+
+    def test_sequential_ast_z3_program_and_security_blocks(self) -> None:
+        gk = ConstitutionalZ3Gatekeeper(max_resource_cap=100_000, min_var_bound=0, domain="real")
+
+        # 1. Valid sequential SSA reassignment + min/max/abs + exact Real arithmetic
+        prog_ok = (
+            "STEPS:\n"
+            "total = 20\n"
+            "total -= 5\n"
+            "total -= 3\n"
+            "jewelry = 5000 * (1 + 2.5%)\n"
+            "gadgets = 8000 * (1 + 1.2%)\n"
+            "best = max(jewelry - 5000, gadgets - 8000)\n"
+            "ANS = total * 3 + best"
+        )
+        res = gk.verify_and_solve_program(prog_ok)
+        self.assertEqual(res["status"], "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(res["answer"], 161.0)
+
+        # 2. Simultaneous min/max inside VARS/CONSTRAINTS works via z3.If
+        dsl_mm = gk.verify_and_solve("VARS: A, B, ANS | A == 5000 * 0.025; B == 8000 * 0.012; ANS == max(A, B)")
+        self.assertEqual(dsl_mm["status"], "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(dsl_mm["solution"]["ANS"], 125)
+
+        # 3. Division by zero blocked as UNSAT instead of Z3 total function loophole
+        div_zero = gk.verify_and_solve_program("STEPS:\nA = 10\nB = 0\nANS = A / B")
+        self.assertEqual(div_zero["status"], "REJECTED_UNSAT_MATH")
+
+        # 4. Security blocks: loops, imports, arbitrary calls, safety bounds
+        for bad in (
+            "for i in range(10):\n    x = i",
+            "import os\nx = 1",
+            "x = __import__('os').system('id')",
+            "x = open('/etc/passwd')",
+        ):
+            r_bad = gk.verify_and_solve_program(bad)
+            self.assertEqual(r_bad["status"], "REJECTED_AST_SECURITY")
+
+        cap_blk = gk.verify_and_solve_program("STEPS:\nANS = 500000")
+        self.assertEqual(cap_blk["status"], "BLOCKED_SAFETY_AXIOM")
+
+        # 5. Zero-arg def solve(): unwrapping + hybrid dispatch works safely
+        from nova_pal_z3_eval import verify_hybrid_pal_or_dsl
+
+        fn_ok = "```python\ndef solve():\n    r = 20 - 5 - 3\n    return r * 3\n```"
+        st_fn, ans_fn, _, _ = verify_hybrid_pal_or_dsl(fn_ok, gk)
+        self.assertEqual(st_fn, "VERIFIED_UNIQUE_SAFE")
+        self.assertEqual(ans_fn, 36.0)
+
+        fn_bad = verify_hybrid_pal_or_dsl("def solve(x):\n    return x + 1", gk)
+        self.assertEqual(fn_bad[0], "REJECTED_AST_SECURITY")
+
         verifier = DomainScopedZ3Verifier()
         v_res = verifier.verify(
             "A jacket costs 80, discounted by 25 percent, plus 6.5 shipping.",
@@ -156,10 +212,14 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
             self.assertEqual(r_int["route"], "Z3_INT")
             self.assertEqual(mock_solve.call_args.kwargs["use_real"], False)
 
-        # Direct DSL solving in --no-llm mode
+        # Direct DSL & sequential PAL solving in --no-llm mode
         r_direct_dsl = cli.handle_input("/solve VARS: X, Y | X + Y == 10; X == Y + 2")
         self.assertTrue(r_direct_dsl["ok"])
         self.assertEqual(r_direct_dsl["result"]["solution"], {"X": 6, "Y": 4})
+
+        r_direct_pal = cli.handle_input("/pal STEPS:\nP = 80 * (1 - 25/100)\nANS = max(P + 6, 50)")
+        self.assertTrue(r_direct_pal["ok"])
+        self.assertEqual(r_direct_pal["result"]["answer"], 66.0)
 
         # Strict Z3 == Prose consensus & conflict detection
         with patch.object(cli, "solve_dsl_problem", return_value={"status": "VERIFIED", "solution": {"ANS": 60}, "dsl": "P == 60"}):
@@ -171,6 +231,65 @@ class GraphOfThoughtsBacktrackingTests(unittest.TestCase):
                 r_conflict = cli.solve_strict_consensus("Discounted price")
                 self.assertFalse(r_conflict["ok"])
                 self.assertIn("CONFLICT", r_conflict["output"])
+
+    def test_external_legacy_backend_provider_routing_and_consensus(self) -> None:
+        from nova_backends import ExternalModelBackend, parse_provider_spec
+
+        self.assertEqual(parse_provider_spec("openai:gpt-3.5-turbo"), ("openai", "gpt-3.5-turbo"))
+        self.assertEqual(parse_provider_spec("anthropic:claude-3-haiku-20240307"), ("anthropic", "claude-3-haiku-20240307"))
+        self.assertEqual(parse_provider_spec("ollama:qwen2.5:0.5b"), ("ollama", "qwen2.5:0.5b"))
+
+        # Mocked HTTP responses for OpenAI & Anthropic payloads + CLI --provider wrapping
+        cli = UnifiedNovaCLI(load_llm=False, provider_spec="openai:gpt-3.5-turbo")
+        cli.external_backend.api_key = "test-key"
+        with patch.object(
+            cli.external_backend,
+            "_post_json",
+            return_value={"choices": [{"message": {"content": "VARS: X, Y\nCONSTRAINTS: X > 0; Y > 0; X + Y == 60; X == 2 * Y"}}]},
+        ):
+            r_solve = cli.handle_input("/solve Positive X and Y sum to 60 and X is twice Y.")
+            self.assertTrue(r_solve["ok"])
+            self.assertEqual(r_solve["result"]["solution"], {"X": 40, "Y": 20})
+
+        ant = ExternalModelBackend("anthropic:claude-3-haiku-20240307", api_key="test-key")
+        with patch.object(ant, "_post_json", return_value={"content": [{"type": "text", "text": "#### 40"}]}) as mock_ant:
+            out = ant.generate_messages([{"role": "system", "content": "Solve cleanly."}, {"role": "user", "content": "test"}])
+            self.assertEqual(out, "#### 40")
+            self.assertIn("messages", mock_ant.call_args.args[0])
+
+    def test_passk_z3_majority_voting_and_cli_integration(self) -> None:
+        from nova_passk_eval import select_z3_majority_answer
+
+        gk = ConstitutionalZ3Gatekeeper(max_resource_cap=100_000_000, min_var_bound=0, domain="real")
+        candidates = [
+            "VARS: X, Y\nCONSTRAINTS: __import__('os').system('id')",  # Blocked AST
+            "VARS: P, ANS\nCONSTRAINTS: P == 80 * 0.75; ANS == P + 6",  # Valid -> 66
+            "VARS: X, ANS\nCONSTRAINTS: X > 0",  # Ambiguous -> rejected
+            "VARS: P, ANS\nCONSTRAINTS: P == 90; ANS == P",  # Outlier valid -> 90
+            "VARS: A, ANS\nCONSTRAINTS: A == 60; ANS == A + 6",  # Valid -> 66
+            "VARS: P, ANS\nCONSTRAINTS: P == 80 * (1 - 25/100); ANS == P + 6",  # Valid -> 66
+        ]
+        res = select_z3_majority_answer(candidates, gk)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["answer"], 66.0)
+        self.assertEqual(res["votes"], 3)
+        self.assertEqual(res["valid_count"], 4)
+
+        res_q4 = select_z3_majority_answer(candidates, gk, min_votes=4)
+        self.assertFalse(res_q4["ok"])
+
+        cli = UnifiedNovaCLI(load_llm=False, provider_spec="openai:gpt-3.5-turbo")
+        cli.external_backend.api_key = "test-key"
+        side_effects = [
+            "VARS: X\nCONSTRAINTS: X > 0",  # greedy ambiguous
+            "VARS: D, ANS\nCONSTRAINTS: D == 60; ANS == D + 6",  # 66
+            "VARS: D, ANS\nCONSTRAINTS: D == 60; ANS == D + 6",  # 66
+        ]
+        with patch.object(cli.external_backend, "generate_messages", side_effect=side_effects):
+            r_pk = cli.handle_input("/passk 3 A $80 jacket is discounted 25% plus $6.")
+            self.assertTrue(r_pk["ok"])
+            self.assertEqual(r_pk["route"], "PASSK_MAJORITY")
+            self.assertIn("ANS=66", r_pk["output"])
 
     def test_gatekeeper_optimize_and_safety_bounds(self) -> None:
         gk = ConstitutionalZ3Gatekeeper(max_resource_cap=100, min_var_bound=5, domain="int")

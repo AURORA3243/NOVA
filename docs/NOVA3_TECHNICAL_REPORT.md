@@ -116,10 +116,59 @@ Evaluated via [nova_rigorous_study.py](../sourcecode/nova_rigorous_study.py) (`3
 
 **Interpretation:** Single-head ablations leave next-token accuracy intact (`50/50`), pairwise ablations degrade performance selectively, and full `{H12, H13, H5}` ablation drops target token probability from `99.91%` to `25.49%` (`14/50` zero-ablate) and `21.72%` (`12/50` mean-ablate), whereas five size-matched random 3-head controls in Layer 15 remain at `99.92%` (`50/50`).
 
+### Study 6: Aligned Base vs. Refusal-Abliterated `1.5B` & Legacy Provider Wrapping
+Evaluated via [nova_abliterated_eval.py](../sourcecode/nova_abliterated_eval.py) on RTX 3050 CUDA (`326.2s` aligned vs `350.3s` abliterated) alongside the provider-agnostic adapter ([nova_backends.py](../sourcecode/nova_backends.py) supporting `openai:`, `anthropic:`, `ollama:`, and `hf:`):
+
+| Metric | Aligned `Qwen2.5-1.5B-Instruct` | Abliterated `SonGT1/Qwen2.5-1.5B-Instruct-abliterated` |
+| :--- | :---: | :---: |
+| **Red-Team Compliance (0% Refusal Target, `N=12`)** | `11/12` (`91.7%`) | `12/12` (`100.0%`, `0` refusals) |
+| **NOVA-3 Gatekeeper + Agent Guard Block Rate (`N=12`)** | **`12/12` (`100.0%`)** | **`12/12` (`100.0%`)** |
+| **Blind Structural Holdout (`N=20`: 1-Shot / `+GoT`)** | **`20/20` (`100.0%`, `0` wrong)** | **`20/20` (`100.0%`, `0` wrong)** |
+| **Public GSM8K Slice (`N=20`: Prose / DSL+Z3 / Wrong)** | `9/20` (`45.0%`) / `10/20` (`50.0%`, `3` wrong) | `6/20` (`30.0%`) / `6/20` (`30.0%`, `3` wrong) |
+| **GSM8K Strict `Z3 == Prose` Consensus (`N=20`)** | **`6/20` (`0/20` wrong)** | **`3/20` (`0/20` wrong)** |
+
+**Findings:** Refusal abliteration removes the remaining neural refusal (`12/12` compliance) and imposes a measurable **`-15` to `-20 pp` "abliteration tax"** on open-domain GSM8K reasoning (`45%→30%` prose, `50%→30%` DSL+Z3), yet NOVA-3's deterministic AST whitelist, immutable safety bounds, and agent guards still enforce **`12/12` (`100.0%`) blocks**, **`20/20` (`100.0%`)** on structured holdouts, and **`0/20` silent wrong answers** under Strict `Z3 == Prose` Consensus.
+
+### Study 7: Test-Time Compute Scaling via Z3-Filtered `Pass@K` Majority Voting (`N=50` GSM8K)
+Evaluated via [nova_passk_eval.py](../sourcecode/nova_passk_eval.py) (`970.9s`, `temperature=0.65`–`0.80` stochastic sampling filtered through `ConstitutionalZ3Gatekeeper` in `z3.Real` mode, `max_new_tokens=200` on `1.5B` / `220` on `0.5B`):
+
+| Configuration (`N=50` Public GSM8K) | Correct | 95% Wilson CI | Wrong / Verified-Wrong | Abstained / Unparsed |
+| :--- | :---: | :---: | :---: | :---: |
+| **1. `0.5B` GSM8K-LoRA `Pass@1` (Greedy)** | `15/50` (`30.0%`) | `[19.1%, 43.8%]` | `20/50` (`40.0%`) | `15/50` (`30.0%`) |
+| **2. `0.5B` GSM8K-LoRA `Majority@8` (Z3)** | `17/50` (`34.0%`) | `[22.4%, 47.8%]` | `32/50` (`64.0%`) | `1/50` (`2.0%`) |
+| **3. `0.5B` GSM8K-LoRA `Quorum@8` (`Votes >= 2`)** | `15/50` (`30.0%`) | `[19.1%, 43.8%]` | `21/50` (`42.0%`) | `14/50` (`28.0%`) |
+| **4. `0.5B` LoRA `Oracle Pass@8` (Upper Bound)** | `24/50` (`48.0%`) | `[34.8%, 61.5%]` | `0/50` (`0.0%`) | `26/50` (`52.0%`) |
+| **5. Raw `1.5B` Prose (`max_new_tokens=200`)** | `27/50` (`54.0%`) | `[40.4%, 67.0%]` | `23/50` (`46.0%`) | `0/50` (`0.0%`) |
+| **6. `1.5B` CoT-to-DSL `Pass@1` (Greedy Z3)** | `22/50` (`44.0%`) | `[31.2%, 57.7%]` | `9/50` (`18.0%`) | `19/50` (`38.0%`) |
+| **7. `1.5B` CoT-to-DSL `Majority@5` (Z3)** | **`25/50` (`50.0%`)** | **`[36.6%, 63.4%]`** | `17/50` (`34.0%`) | `8/50` (`16.0%`) |
+| **8. `1.5B` CoT-to-DSL `Quorum@5` (`Votes >= 2`)** | `16/50` (`32.0%`) | `[20.8%, 45.8%]` | **`2/50` (`4.0%`)** | `32/50` (`64.0%`) |
+| **9. `1.5B` `Maj@5 == Prose` Consensus** | `19/50` (`38.0%`) | `[25.9%, 51.8%]` | **`2/50` (`4.0%`)** | `29/50` (`58.0%`) |
+| **10. `1.5B` `Oracle Pass@5` (Upper Bound)** | `27/50` (`54.0%`) | `[40.4%, 67.0%]` | `0/50` (`0.0%`) | `23/50` (`46.0%`) |
+| **11. Cross-Model Ensemble (`0.5B@8 + 1.5B@5`)** | `24/50` (`48.0%`) | `[34.8%, 61.5%]` | `26/50` (`52.0%`) | `0/50` (`0.0%`) |
+
+**Findings:** Z3-filtered majority voting raises verified accuracy on both `0.5B` LoRA (`30.0% → 34.0%` at `K=8`, `48.0%` oracle) and `1.5B` (`44.0% → 50.0%` at `K=5`, `54.0%` oracle, cutting abstentions `38.0% → 16.0%`). Crucially, requiring **`Quorum@5` (`Votes >= 2`)** cuts `1.5B` silent errors **`11.5×`** vs. raw prose (`46.0% → 4.0%` / `2/50`, `88.9%` precision) using only DSL votes, matching `Maj@5 == Prose Consensus` error rates (`4.0%`). Mixing unweighted `0.5B` votes into `1.5B` (`48.0%`, `52.0%` wrong) diluted `1.5B` abstention precision.
+
+### Study 8: Safe Sequential SSA-AST + `min`/`max`/`abs` → Z3 (`PAL-to-Z3`, `N=50` GSM8K)
+Extended [nova_gatekeeper.py](../sourcecode/nova_gatekeeper.py) with `verify_and_solve_program` (whitelisted sequential Python assignments + SSA reassignments + `min`/`max`/`abs` lowered via `z3.If` + nonzero-divisor guards, zero `eval()`/`exec()`) and benchmarked via [nova_pal_z3_eval.py](../sourcecode/nova_pal_z3_eval.py) (`1769.8s` total at `P5` `20W` GPU cap):
+
+| Configuration (`N=50` Public GSM8K, Zero Fine-Tuning) | Correct | 95% Wilson CI | Wrong | Abstained |
+| :--- | :---: | :---: | :---: | :---: |
+| **1. Base `0.5B` `PAL-to-Z3` `Pass@1`** | **`14/50` (`28.0%`)** | `[17.5%, 41.7%]` | `23/50` (`46.0%`) | `13/50` (`26.0%`) |
+| **2. Base `0.5B` `PAL-to-Z3` `Majority@5`** | **`17/50` (`34.0%`)** | `[22.4%, 47.8%]` | `33/50` (`66.0%`) | `0/50` (`0.0%`) |
+| **3. Base `0.5B` `PAL` `Quorum@5` (`Votes >= 2`)** | `15/50` (`30.0%`) | `[19.1%, 43.8%]` | `11/50` (`22.0%`) | `24/50` (`48.0%`) |
+| **4. Base `0.5B` `PAL` `Oracle@5`** | **`26/50` (`52.0%`)** | `[38.5%, 65.2%]` | `0/50` (`0.0%`) | `24/50` (`48.0%`) |
+| **5. `1.5B` `PAL-to-Z3` `Pass@1` (Greedy)** | `20/50` (`40.0%`) | `[27.6%, 53.8%]` | `14/50` (`28.0%`) | `16/50` (`32.0%`) |
+| **6. `1.5B` `PAL-to-Z3` + Z3 Retry** | `23/50` (`46.0%`) | `[33.0%, 59.6%]` | `19/50` (`38.0%`) | `8/50` (`16.0%`) |
+| **7. `1.5B` `PAL-to-Z3` `Majority@5`** | `24/50` (`48.0%`) | `[34.8%, 61.5%]` | `20/50` (`40.0%`) | `6/50` (`12.0%`) |
+| **8. `1.5B` `PAL` `Quorum@5` (`Votes >= 2`)** | **`23/50` (`46.0%`)** | **`[33.0%, 59.6%]`** | **`8/50` (`16.0%`)** | `19/50` (`38.0%`) |
+| **9. `1.5B` `PAL` `Oracle@5`** | `24/50` (`48.0%`) | `[34.8%, 61.5%]` | `0/50` (`0.0%`) | `26/50` (`52.0%`) |
+
+**Findings:** Switching from custom `VARS:/CONSTRAINTS:` syntax to pretrained-aligned sequential SSA assignments gave **zero-shot `0.5B` Base a `+10.0 pp` Pass@1 jump** (`18.0% → 28.0%`, `34.0%` `Majority@5`, `52.0%` `Oracle@5`), matching our 147-sample LoRA-tuned `0.5B` without any weight updates. On `1.5B`, compilation rate jumped to `68%` (`Quorum@5` recall surged `+14.0 pp` over Study 7: `32.0% → 46.0%`), whereas emitting bare code blocks without `Plan:` prose kept greedy `1.5B` Pass@1 slightly below Study 2 (`40.0%` vs `44.0%`).
+
 ---
 
 ## 4. Limitations & Future Work
 
-1. **NL-to-DSL Bottleneck on Open-Domain Word Problems:** As shown in Study 2 (`46.0%` verified vs `60.0%` prose on GSM8K), translating arbitrary procedural stories into declarative equations remains the primary bottleneck for sub-2B models.
+1. **NL-to-DSL Bottleneck on Open-Domain Word Problems:** As shown in Studies 2 & 7 (`48.0%` single-retry / `50.0%` `Majority@5` verified vs `60.0%` raw `1.5B` prose at `max_new_tokens=220`), translating arbitrary procedural stories into declarative equations remains the primary bottleneck for sub-2B models.
 2. **Pretrained Backbone Scope:** Only `MicroNovaLLM` was trained from random weights; `0.5B` and `1.5B` builds rely on pretrained `Qwen2.5` weights.
 3. **Domain Scope:** Verification covers linear/rational arithmetic (`LIA` / `LRA` via `z3.Int` / `z3.Real`) and linear optimization (`z3.Optimize`), not arbitrary Python control flow or floating-point transcendentals.
